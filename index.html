@@ -291,37 +291,51 @@
       return { topic, intent };
     }
 
-    function processQuestion(rawQuery) {
-      const query = cleanSpeech(rawQuery.trim());      if (query.length < 3) return;
+       function processQuestion(rawQuery) {
+      const query = cleanSpeech(rawQuery.trim());
+      if (query.length < 3) return;
       const lowQ = query.toLowerCase();
 
       const bank = window.COPILOT_BANK || [];
-      const stopWords = ['what', 'is', 'the', 'difference', 'between', 'how', 'do', 'you', 'can', 'set', 'up', 'in', 'your', 'project', 'explain', 'tell', 'me', 'about', 'a', 'an', 'of', 'to', 'and', 'for', 'with', 'why', 'when', 'which', 'are', 'we', 'handle', 'please', 'give'];
+      const stopWords = ['what', 'is', 'the', 'difference', 'between', 'how', 'do', 'you', 'can', 'set', 'up', 'in', 'your', 'project', 'explain', 'tell', 'me', 'about', 'a', 'an', 'of', 'to', 'and', 'for', 'with', 'why', 'when', 'which', 'are', 'we', 'handle', 'please', 'give', 'types'];
       const words = lowQ.split(/\s+/).filter(w => w.length > 2 && !stopWords.includes(w));
 
       const isSetupIntent = /set up|setup|configure|create|build|implement|start from scratch/.test(lowQ);
       const isIssueIntent = /issue|problem|challenge|fix|solve|error|exception|crash/.test(lowQ);
 
+      let targetCat = '';
+      if (/docker|container|shm/.test(lowQ)) targetCat = 'DOCKER';
+      else if (/playwright|storagestate|route|fixture|trace/.test(lowQ)) targetCat = 'PLAYWRIGHT';
+      else if (/selenium|stale|intercepted|findby|shadow|svg|iframe|alert|window/.test(lowQ)) targetCat = 'SELENIUM';
+      else if (/testng|dataprovider|assert|priority|dependson/.test(lowQ)) targetCat = 'TESTNG';
+      else if (/cucumber|gherkin|scenario|hook|picocontainer/.test(lowQ)) targetCat = 'CUCUMBER';
+      else if (/postman|newman/.test(lowQ)) targetCat = 'POSTMAN';
+      else if (/api|restassured|jackson|json|status code|put|patch|schema/.test(lowQ)) targetCat = 'API';
+      else if (/sql|database|jdbc|join|truncate|delete/.test(lowQ)) targetCat = 'SQL';
+      else if (/manual|agile|scrum|jira|defect|severity|priority|smoke|sanity|regression|bva|stlc/.test(lowQ)) targetCat = 'MANUAL';
+      else if (/coding|program|reverse|palindrome|duplicate|anagram|fibonacci|prime|vowel|sort|missing/.test(lowQ)) targetCat = 'CODING';
+      else if (/java|oops|hashmap|hashset|arraylist|stringbuilder|final|interface/.test(lowQ)) targetCat = 'JAVA';
+
       const scored = bank.map(item => {
         const qLow = item.q.toLowerCase();
         const kLow = (item.keys || '').toLowerCase();
+        const cUp = (item.cat || '').toUpperCase();
         let score = 0;
 
+        if (targetCat && cUp.includes(targetCat)) score += 25;
         if (qLow.includes(lowQ)) score += 30;
+
         words.forEach(w => {
-          if (qLow.includes(w)) score += 8;
-          if (kLow.includes(w)) score += 6;
+          if (w === 'selenium' || w === 'java' || w === 'api') return;
+          if (qLow.includes(w)) score += 10;
+          if (kLow.includes(w)) score += 8;
         });
 
-        if (isSetupIntent && /issue|fix|crash|error/.test(qLow) && !/set up|configure|build/.test(qLow)) {
-          score -= 12;
-        }
-        if (isIssueIntent && !/issue|fix|crash|error|exception|handle|resolve/.test(qLow)) {
-          score -= 8;
-        }
+        if (isSetupIntent && /issue|fix|crash|error/.test(qLow) && !/set up|configure|build/.test(qLow)) score -= 15;
+        if (isIssueIntent && !/issue|fix|crash|error|exception|handle|resolve/.test(qLow)) score -= 10;
 
         return { item, score };
-      }).filter(x => x.score >= 12).sort((a, b) => b.score - a.score);
+      }).filter(x => x.score >= 25).sort((a, b) => b.score - a.score);
 
       if (scored.length > 0) {
         altMatches = scored.slice(0, 3).map(s => s.item);
@@ -364,8 +378,13 @@
       document.getElementById('ovCode').innerHTML = m.code ? `<pre>${escapeHtml(m.code)}</pre>` : '';
 
       if (m.cross) {
-        const crossMatch = (window.COPILOT_BANK || []).find(b => b.q.toLowerCase().includes(m.cross.toLowerCase().slice(0, 22)));
-        const readyReply = crossMatch ? personalizeText(crossMatch.a).split('. ').slice(0, 2).join('. ') + '.' : 'Explain with a direct example from your current automation framework.';
+        const crossWords = m.cross.toLowerCase().split(/\s+/).filter(w => w.length > 4);
+        const crossMatch = (window.COPILOT_BANK || []).find(b =>
+          b.q !== m.q && crossWords.filter(cw => b.q.toLowerCase().includes(cw)).length >= 2
+        );
+        const readyReply = crossMatch
+          ? personalizeText(crossMatch.a).split('. ').slice(0, 2).join('. ') + '.'
+          : 'Explain clearly using a direct real-time example from your current automation project.';
         document.getElementById('ovCross').innerHTML = `<div style="color:#38bdf8;margin-bottom:4px;">➡️ Predicted Follow-Up: ${escapeHtml(m.cross)}</div><div style="color:#cbd5e1;font-weight:400;font-size:0.84rem;">💡 Ready Reply: ${escapeHtml(readyReply)}</div>`;
       } else {
         document.getElementById('ovCross').innerHTML = '';
@@ -384,5 +403,4 @@
   </script>
 </body>
 </html>
-
 
