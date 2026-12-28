@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VARA Local Interview Copilot</title>
+  <title>VARA Smart Interview Copilot</title>
   <style>
     :root {
       --bg: #070b14; --panel: #0f172a; --card: #131c31; --border: #1e293b;
@@ -26,6 +26,9 @@
     .btn-live { background: #16a34a; border-color: #22c55e; }
     .btn-live.active { background: var(--red); border-color: #f87171; animation: pulse 1.2s infinite; }
     @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.7; } 100% { opacity: 1; } }
+    .ctx-drawer { background: var(--panel); border: 1px solid #334155; border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; }
+    .ctx-head { display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+    .ctx-textarea { width: 100%; background: var(--bg); color: var(--text); border: 1px solid #334155; border-radius: 8px; padding: 8px; font-size: 0.82rem; margin-top: 8px; }
     .transcript-box {
       background: #0b1222; border: 1px solid #1e293b; border-radius: 12px;
       padding: 11px 14px; margin-bottom: 12px; display: flex; align-items: center; gap: 10px;
@@ -49,11 +52,12 @@
       background: #1e3a8a; color: #93c5fd; padding: 4px 10px;
       border-radius: 6px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
     }
+    .tag.synthesized { background: #065f46; color: #6ee7b7; }
     .ov-q { font-size: 1.05rem; font-weight: 700; color: var(--gold); margin-bottom: 12px; line-height: 1.4; }
     .ov-a { font-size: 1.04rem; line-height: 1.68; color: #f8fafc; white-space: pre-line; }
     .ov-cross {
       margin-top: 14px; padding-top: 10px; border-top: 1px dashed #334155;
-      font-size: 0.86rem; color: #38bdf8; font-weight: 600;
+      font-size: 0.88rem; color: #38bdf8; font-weight: 600;
     }
     pre {
       background: #070b14; border: 1px solid #1e293b; padding: 12px; border-radius: 10px;
@@ -64,31 +68,42 @@
 <body>
 
   <div class="hud-bar">
-    <div class="brand">🦜 VARA LOCAL INTERVIEW COPILOT (100% OFFLINE)</div>
+    <div class="brand">🦜 VARA SMART INTERVIEW COPILOT (OFFLINE AI FRAMER)</div>
     <div class="controls">
       <button class="btn btn-live" id="startBtn" onclick="toggleCopilot()">🎙️ Start Listening</button>
-      <button class="btn" onclick="nextMatch()">Next Match ➔</button>
+      <button class="btn" id="altBtn" style="display:none;" onclick="nextMatch()">Alt Answer ➔</button>
       <button class="btn" onclick="clearBox()">✕ Clear</button>
+    </div>
+  </div>
+
+  <div class="ctx-drawer">
+    <div class="ctx-head" onclick="const b=document.getElementById('resumeBody');b.style.display=b.style.display==='none'?'block':'none'">
+      <span style="font-size:0.8rem;font-weight:700;color:#38bdf8;">📄 Active Resume / Project Context (Tap to Edit Any Resume)</span>
+      <span style="font-size:0.75rem;color:#94a3b8;">▼ Edit</span>
+    </div>
+    <div id="resumeBody" style="display:none;">
+      <textarea id="resumeBox" class="ctx-textarea" rows="3" onchange="saveResume()"></textarea>
+      <div style="font-size:0.72rem;color:#94a3b8;margin-top:4px;">Paste any role, domain, tools, or project summary here. All answers automatically adapt!</div>
     </div>
   </div>
 
   <div class="transcript-box">
     <div class="dot" id="micDot"></div>
-    <input type="text" id="liveInput" class="transcript-input" placeholder="Speak or type any question (Manual, Postman, Selenium, Framework, Playwright, Java, SQL)..." oninput="searchLocalBrain(this.value)" />
+    <input type="text" id="liveInput" class="transcript-input" placeholder="Ask anything: How do you set up Docker? Difference between PUT and PATCH?..." onkeydown="if(event.key==='Enter') processQuestion(this.value)" />
   </div>
 
   <div class="overlay-card">
     <div class="ov-meta">
       <span class="tag" id="ovTag">READY</span>
-      <span style="font-size:0.78rem; color:#94a3b8;" id="ovCounter">Loading Brain...</span>
+      <span style="font-size:0.78rem; color:#94a3b8;" id="ovCounter">Loading Smart Engine...</span>
     </div>
-    <div class="ov-q" id="ovQ">Tap "Start Listening" or type any topic keyword above.</div>
-    <div class="ov-a" id="ovA">Your 4–5 sentence real-time project answer will appear right here immediately with zero API keys or internet lag.</div>
+    <div class="ov-q" id="ovQ">Tap "Start Listening" or type any interview question above.</div>
+    <div class="ov-a" id="ovA">Ask any question in any wording—the engine detects your exact intent and frames a tailored 4–5 sentence project answer with a cross-question.</div>
     <div id="ovCode"></div>
     <div class="ov-cross" id="ovCross"></div>
   </div>
 
-    <script>
+  <script>
     var COPILOT_BANK = window.COPILOT_BANK = [];
   </script>
   <script src="brain_hybrid.js"></script>
@@ -100,32 +115,85 @@
   <script src="brain_java_sql_cicd.js"></script>
   <script src="brain_coding.js"></script>
 
-
   <script>
-    let isListening = false;
-    let recognition = null;
-    let localMatches = [];
-    let localIdx = 0;
+    const DEFAULT_RESUME = "In my current project, I work as a Senior QA Automation Engineer handling end-to-end UI, API, and database validation using Playwright, TypeScript, Selenium WebDriver, Core Java, TestNG, Cucumber BDD, RestAssured, SQL, Docker, and GitHub Actions CI/CD.";
 
-    const SYNONYMS = {
-      parallel: ['threadlocal', 'grid', 'concurrent', 'collision', 'static'],
-      retry: ['iretryanalyzer', 'iannotationtransformer', 'flaky', 'failed', 'rerun'],
-      login: ['storagestate', 'auth', 'sso', 'session', 'token', 'jwt'],
-      mock: ['route', 'fulfill', 'stub', 'intercept', '500'],
-      wait: ['explicit', 'implicit', 'fluent', 'auto-waiting', 'timeout', 'eager', 'sync'],
-      popup: ['alert', 'vignette', 'overlay', 'intercepted', 'window', 'tab'],
-      excel: ['poi', 'dataformatter', 'dataprovider', 'data-driven'],
-      serialize: ['jackson', 'objectmapper', 'pojo', 'deserialize'],
-      bug: ['defect', 'jira', 'severity', 'priority', 'lifecycle', 'triage'],
-      manual: ['stlc', 'sdlc', 'smoke', 'sanity', 'regression', 'boundary', 'equivalence', 'test plan', 'test strategy'],
-      docker: ['container', 'shm-size', 'headless', 'github actions', 'jenkins', 'pipeline'],
-      git: ['merge', 'conflict', 'rebase', 'cherry-pick', 'stash', 'branch'],
-      mobile: ['appium', 'emulator', 'android', 'webview', 'capabilities']
+    function saveResume() {
+      localStorage.setItem('copilot_resume_ctx', document.getElementById('resumeBox').value.trim());
+    }
+
+    function getResumeContext() {
+      return localStorage.getItem('copilot_resume_ctx') || DEFAULT_RESUME;
+    }
+
+    function personalizeText(text) {
+      return text
+        .replace(/In our Yorkshire Water Smart Meter project,/gi, "In my current automation project,")
+        .replace(/at QualityAI working on Yorkshire Water's Smart Meter Programme,/gi, "in my current role,")
+        .replace(/in Yorkshire Water/gi, "in my current project")
+        .replace(/in our ZALORA e-commerce platform,/gi, "in our web application,");
+    }
+
+    const TOPIC_BLUEPRINTS = {
+      docker: {
+        cat: "DOCKER & CONTAINERS",
+        setup: `In my project, we set up Docker using official browser images like selenium/standalone-chrome or the Playwright Docker image so tests run identically across local machines and CI runners. We configure a Dockerfile or docker-compose.yml with --shm-size=2g to allocate sufficient shared memory for Chromium, mount our workspace volume, and pass environment variables cleanly. During pipeline execution, the container spins up headless browsers, runs our Maven or NPM test suite, exports HTML reports and traces to a mounted artifact folder, and tears down cleanly.`,
+        issue: `A major issue we solved in Docker was tests passing locally on Windows but crashing inside Linux containers with session disconnected errors and permission denials. Root-cause analysis showed Docker's default 64MB /dev/shm memory limit was exhausting Chromium during heavy DOM rendering, alongside non-root user write restrictions. We fixed this by configuring --shm-size=2g and --user root in our container options, passing --headless=new and --window-size=1920,1080, which stabilized our CI pass rate.`,
+        followQ: "Why is --shm-size=2g required when running Chrome inside Docker?",
+        followA: `Docker allocates only 64MB to /dev/shm by default, which causes Chromium's renderer process to crash on modern web apps. Increasing shared memory to 2GB prevents tab crashes during parallel runs.`
+      },
+      playwright: {
+        cat: "PLAYWRIGHT & TYPESCRIPT",
+        setup: `We set up Playwright with TypeScript using a modular Page Object Model, centralizing browser workers, retries, and trace settings inside playwright.config.ts. To avoid repetitive login overhead, we configured a global setup project that authenticates once and saves cookies and localStorage into storageState auth.json for all parallel workers. We also built custom fixtures with test.extend() so pre-initialized Page Objects inject directly into test specs.`,
+        issue: `One real challenge we faced in Playwright was intermittent failures on dynamic tables and backend-dependent UI states during parallel execution. Instead of adding hard waits, we refactored locators to use user-facing getByRole() chained with .filter({ hasText }) to target exact rows reliably, and used page.route() to mock 500 server responses for negative error-handling validation. We also enabled trace: 'on-first-retry' so any CI failure gives us a complete DOM and network timeline.`,
+        followQ: "How does storageState speed up Playwright regression suites?",
+        followA: `storageState captures authenticated cookies and localStorage once during setup and reuses that JSON state across all parallel browser contexts, eliminating repetitive UI logins.`
+      },
+      selenium: {
+        cat: "SELENIUM & HYBRID FRAMEWORK",        setup: `We structured our Selenium framework using Maven with a BaseClass managing ThreadLocal<WebDriver> for thread-safe parallel runs, PageFactory classes (@FindBy, @FindBys, @FindAll) for UI encapsulation, and Cucumber BDD with TestNG for execution. Configuration values live in config.properties, test data is driven via Apache POI Excel and RestAssured APIs, and ExtentReports captures Base64 screenshots on failure.`,
+        issue: `When scaling parallel execution in Selenium, we encountered StaleElementReferenceException on AJAX-refreshed elements and ElementClickInterceptedException from third-party ad overlays. We resolved stale references by re-locating elements freshly inside Explicit WebDriverWait blocks, and eliminated ad overlays at the DNS layer using ChromeOptions --host-resolver-rules. For parallel thread safety, wrapping WebDriver in ThreadLocal with driver.remove() in @AfterMethod completely stopped session collisions.`,
+        followQ: "Why do you use ThreadLocal<WebDriver> instead of a static WebDriver?",
+        followA: `A static WebDriver gets overwritten when tests run in parallel, causing cross-thread crashes. ThreadLocal gives each thread its own isolated browser instance.`
+      },
+      api: {
+        cat: "API TESTING (RESTASSURED & POSTMAN)",
+        setup: `For API automation, we built a reusable RequestSpecification using RequestSpecBuilder to centralize base URIs, headers, and Bearer authentication tokens. Instead of fragile hardcoded JSON strings, we use Jackson ObjectMapper with Java POJO classes to serialize request payloads and deserialize responses for TestNG assertions, alongside JSON Schema validation and Postman Newman CLI collections.`,
+        issue: `A real API issue we debugged was intermittent serialization and parsing failures when an endpoint returned HTML error pages or unexpected schema changes under load. We added explicit status code and Content-Type checks before JsonPath parsing, implemented JSON Schema validation to catch missing fields immediately, and chained dynamic tokens using a shared TestContext across dependent POST, GET, and DELETE calls.`,
+        followQ: "What is the difference between PUT and PATCH in REST APIs?",
+        followA: `PUT replaces the entire resource payload and is idempotent, whereas PATCH updates only specific partial fields without overwriting the rest of the object.`
+      },
+      cicd: {
+        cat: "CI/CD PIPELINES & GIT",
+        setup: `We integrated our automation suite into GitHub Actions and Jenkins pipelines so Smoke suites run automatically on every Pull Request and full Regression suites run on a nightly schedule. We cache Maven/NPM dependencies to speed up builds, inject sensitive credentials via encrypted secrets, and use if: always() on artifact upload steps so HTML reports, logs, and failure screenshots are always preserved.`,
+        issue: `When multiple engineers worked concurrently on shared Page Objects and test runners, we faced Git merge conflicts and long CI build times. We established feature-branch workflows with Pull Request reviews, used git pull --rebase to keep history clean, and added Maven/NPM dependency caching in CI, which cut pipeline execution time while keeping test reports reliable.`,
+        followQ: "How do you resolve a Git merge conflict during sprint development?",
+        followA: `We pull the latest target branch, inspect conflict markers with the teammate to preserve both valid changes, remove markers, verify locally, and push cleanly.`
+      },
+      manual: {
+        cat: "MANUAL TESTING & AGILE QA",
+        setup: `In our Agile Scrum sprints, we follow Shift-Left testing by reviewing user stories during backlog grooming, clarifying acceptance criteria, and designing test scenarios mapped to a Requirement Traceability Matrix. We apply Boundary Value Analysis and Equivalence Partitioning for thorough edge-case coverage, execute Smoke, Sanity, and Regression suites, and track defects through the full Jira lifecycle.`,
+        issue: `When a critical edge-case defect escaped into staging right before release, we immediately reproduced it, verified the hotfix, and performed a Root Cause Analysis. We identified a gap in negative boundary data combinations, updated our test plan, and added an automated regression check so the defect could never recur.`,
+        followQ: "What is the difference between Severity and Priority?",
+        followA: `Severity measures technical impact on the application, while Priority measures business urgency to fix—for example, a broken checkout is High Severity and High Priority.`
+      },
+      sql: {
+        cat: "SQL & DATABASE VALIDATION",
+        setup: `To verify end-to-end data integrity beyond the UI and API layers, we connect to relational databases using Java JDBC DriverManager and parameterized PreparedStatements. We execute SELECT queries with INNER JOIN and LEFT JOIN across transactional tables to verify that order statuses, totals, and timestamps match front-end confirmations.`,
+        issue: `During data validation, we caught duplicate records and mismatched totals caused by concurrent API retries. We wrote SQL queries using GROUP BY and HAVING COUNT(*) > 1 to isolate duplicate entries, reported the missing idempotency key constraint to developers, and added automated DB assertions to our regression suite.`,
+        followQ: "Difference between INNER JOIN and LEFT JOIN?",
+        followA: `INNER JOIN returns only rows matching in both tables, while LEFT JOIN returns all rows from the left table even when no match exists in the right table.`
+      }
     };
 
+    let isListening = false;
+    let recognition = null;
+    let altMatches = [];
+    let altIdx = 0;
+
     window.onload = () => {
+      document.getElementById('resumeBox').value = getResumeContext();
       const count = (window.COPILOT_BANK || []).length;
-      document.getElementById('ovCounter').textContent = `Local Brain Ready: ${count} Scenarios Loaded`;
+      document.getElementById('ovCounter').textContent = `Smart Engine Ready • ${count} Core Scenarios + Dynamic Framer`;
     };
 
     function cleanSpeech(text) {
@@ -139,12 +207,14 @@
 
     function clearBox() {
       document.getElementById('liveInput').value = '';
-      localMatches = [];
+      altMatches = [];
+      document.getElementById('altBtn').style.display = 'none';
       document.getElementById('ovTag').textContent = 'READY';
+      document.getElementById('ovTag').className = 'tag';
       document.getElementById('ovQ').textContent = 'Ready for the next question...';
-      document.getElementById('ovA').textContent = 'Speak or type any keyword.';
+      document.getElementById('ovA').textContent = 'Speak or type any question.';
       document.getElementById('ovCode').innerHTML = '';
-      document.getElementById('ovCross').textContent = '';
+      document.getElementById('ovCross').innerHTML = '';
     }
 
     function toggleCopilot() {
@@ -179,13 +249,15 @@
 
         recognition.onresult = (event) => {
           let text = '';
+          let isFinal = false;
           for (let i = 0; i < event.results.length; i++) {
             text += event.results[i][0].transcript;
+            if (event.results[i].isFinal) isFinal = true;
           }
           const cleaned = cleanSpeech(text.trim());
           if (!cleaned) return;
           document.getElementById('liveInput').value = cleaned;
-          searchLocalBrain(cleaned);
+          if (isFinal) processQuestion(cleaned);
         };
 
         recognition.onerror = (err) => {
@@ -204,56 +276,106 @@
       loopListen();
     }
 
-    function searchLocalBrain(rawQuery) {
-      const query = cleanSpeech(rawQuery.trim());
-      if (query.length < 2) return;
+    function detectTopicAndIntent(q) {
+      const low = q.toLowerCase();
+      let topic = 'selenium';
+      if (/docker|container|shm|image/.test(low)) topic = 'docker';
+      else if (/playwright|storagestate|route|fixture|trace|typescript/.test(low)) topic = 'playwright';
+      else if (/api|restassured|postman|json|status code|put|patch|schema|serialization|jackson/.test(low)) topic = 'api';
+      else if (/jenkins|github actions|ci\/cd|pipeline|git|merge|rebase|stash|maven/.test(low)) topic = 'cicd';
+      else if (/sql|database|jdbc|join|query|duplicate row|truncate|delete/.test(low)) topic = 'sql';
+      else if (/manual|agile|scrum|jira|defect|bug|severity|priority|smoke|sanity|regression|stlc|bva/.test(low)) topic = 'manual';
+
+      let intent = 'setup';
+      if (/issue|problem|challenge|fix|solve|error|exception|fail|crash|bug|debug/.test(low)) intent = 'issue';
+      return { topic, intent };
+    }
+
+    function processQuestion(rawQuery) {
+      const query = cleanSpeech(rawQuery.trim());      if (query.length < 3) return;
+      const lowQ = query.toLowerCase();
 
       const bank = window.COPILOT_BANK || [];
-      const stopWords = ['what', 'is', 'the', 'difference', 'between', 'how', 'do', 'you', 'in', 'your', 'project', 'explain', 'can', 'tell', 'me', 'about', 'a', 'an', 'of', 'to', 'and', 'for', 'with', 'why', 'when', 'which', 'are', 'we', 'handle', 'please', 'give'];
-      const baseWords = query.toLowerCase().split(/\s+/).filter(w => w.length > 1 && !stopWords.includes(w));
+      const stopWords = ['what', 'is', 'the', 'difference', 'between', 'how', 'do', 'you', 'can', 'set', 'up', 'in', 'your', 'project', 'explain', 'tell', 'me', 'about', 'a', 'an', 'of', 'to', 'and', 'for', 'with', 'why', 'when', 'which', 'are', 'we', 'handle', 'please', 'give'];
+      const words = lowQ.split(/\s+/).filter(w => w.length > 2 && !stopWords.includes(w));
 
-      let expanded = [...baseWords];
-      baseWords.forEach(w => { if (SYNONYMS[w]) expanded.push(...SYNONYMS[w]); });
+      const isSetupIntent = /set up|setup|configure|create|build|implement|start from scratch/.test(lowQ);
+      const isIssueIntent = /issue|problem|challenge|fix|solve|error|exception|crash/.test(lowQ);
 
       const scored = bank.map(item => {
         const qLow = item.q.toLowerCase();
         const kLow = (item.keys || '').toLowerCase();
-        const aLow = item.a.toLowerCase();
-        const cLow = item.cat.toLowerCase();
         let score = 0;
 
-        if (qLow.includes(query.toLowerCase())) score += 25;
-        if (kLow.includes(query.toLowerCase())) score += 20;
-
-        expanded.forEach(w => {
-          if (kLow.includes(w)) score += 8;
-          if (qLow.includes(w)) score += 6;
-          if (cLow.includes(w)) score += 4;
-          if (aLow.includes(w)) score += 2;
+        if (qLow.includes(lowQ)) score += 30;
+        words.forEach(w => {
+          if (qLow.includes(w)) score += 8;
+          if (kLow.includes(w)) score += 6;
         });
-        return { item, score };      }).filter(x => x.score > 0).sort((a, b) => b.score - a.score);
+
+        if (isSetupIntent && /issue|fix|crash|error/.test(qLow) && !/set up|configure|build/.test(qLow)) {
+          score -= 12;
+        }
+        if (isIssueIntent && !/issue|fix|crash|error|exception|handle|resolve/.test(qLow)) {
+          score -= 8;
+        }
+
+        return { item, score };
+      }).filter(x => x.score >= 12).sort((a, b) => b.score - a.score);
 
       if (scored.length > 0) {
-        localMatches = scored.map(s => s.item);
-        localIdx = 0;
-        showLocalMatch();
+        altMatches = scored.slice(0, 3).map(s => s.item);
+        altIdx = 0;
+        renderSingleMatch();
+      } else {
+        altMatches = [];
+        document.getElementById('altBtn').style.display = 'none';
+        const { topic, intent } = detectTopicAndIntent(query);
+        const bp = TOPIC_BLUEPRINTS[topic] || TOPIC_BLUEPRINTS.selenium;
+        const resumeIntro = getResumeContext().split('.')[0] + '. ';
+        const framedAns = resumeIntro + bp[intent];
+
+        const tagEl = document.getElementById('ovTag');
+        tagEl.textContent = `${bp.cat} • SMART FRAMED ANSWER`;
+        tagEl.className = 'tag synthesized';
+        document.getElementById('ovQ').textContent = `❓ "${query}"`;
+        document.getElementById('ovA').textContent = framedAns;
+        document.getElementById('ovCode').innerHTML = '';
+        document.getElementById('ovCross').innerHTML = `<div style="color:#38bdf8;margin-bottom:4px;">➡️ Predicted Follow-Up: ${escapeHtml(bp.followQ)}</div><div style="color:#cbd5e1;font-weight:400;font-size:0.84rem;">💡 Ready Reply: ${escapeHtml(bp.followA)}</div>`;
       }
     }
 
-    function showLocalMatch() {
-      if (!localMatches.length) return;
-      const m = localMatches[localIdx];
-      document.getElementById('ovTag').textContent = `${m.cat} • Match ${localIdx + 1} of ${localMatches.length}`;
+    function renderSingleMatch() {
+      const m = altMatches[altIdx];
+      const tagEl = document.getElementById('ovTag');
+      tagEl.textContent = `${m.cat} • BEST MATCH`;
+      tagEl.className = 'tag';
+
+      const altBtn = document.getElementById('altBtn');
+      if (altMatches.length > 1) {
+        altBtn.style.display = 'inline-block';
+        altBtn.textContent = `Alt (${altIdx + 1}/${altMatches.length}) ➔`;
+      } else {
+        altBtn.style.display = 'none';
+      }
+
       document.getElementById('ovQ').textContent = m.q;
-      document.getElementById('ovA').textContent = m.a;
+      document.getElementById('ovA').textContent = personalizeText(m.a);
       document.getElementById('ovCode').innerHTML = m.code ? `<pre>${escapeHtml(m.code)}</pre>` : '';
-      document.getElementById('ovCross').textContent = m.cross ? 'Next likely cross-question: ' + m.cross : '';
+
+      if (m.cross) {
+        const crossMatch = (window.COPILOT_BANK || []).find(b => b.q.toLowerCase().includes(m.cross.toLowerCase().slice(0, 22)));
+        const readyReply = crossMatch ? personalizeText(crossMatch.a).split('. ').slice(0, 2).join('. ') + '.' : 'Explain with a direct example from your current automation framework.';
+        document.getElementById('ovCross').innerHTML = `<div style="color:#38bdf8;margin-bottom:4px;">➡️ Predicted Follow-Up: ${escapeHtml(m.cross)}</div><div style="color:#cbd5e1;font-weight:400;font-size:0.84rem;">💡 Ready Reply: ${escapeHtml(readyReply)}</div>`;
+      } else {
+        document.getElementById('ovCross').innerHTML = '';
+      }
     }
 
     function nextMatch() {
-      if (!localMatches.length) return;
-      localIdx = (localIdx + 1) % localMatches.length;
-      showLocalMatch();
+      if (altMatches.length <= 1) return;
+      altIdx = (altIdx + 1) % altMatches.length;
+      renderSingleMatch();
     }
 
     function escapeHtml(str) {
@@ -262,4 +384,5 @@
   </script>
 </body>
 </html>
+
 
