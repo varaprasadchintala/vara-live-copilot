@@ -155,153 +155,144 @@
                  .replace(/storage state/gi, 'storageState');
     }
 
+        let currentRequestId = 0;
+
     function clearAll() {
       lastProcessed = "";
+      lastAiQuestion = "";
+      lastAiAnswer = "";
+      currentRequestId++;
       document.getElementById('liveInput').value = '';
+      document.getElementById('localTag').textContent = '📘 LOCAL BRAIN (0ms INSTANT)';
       document.getElementById('localQ').textContent = 'Ready for next question...';
       document.getElementById('localA').textContent = '';
       document.getElementById('localCode').innerHTML = '';
       document.getElementById('localCross').innerHTML = '';
+      document.getElementById('aiTag').textContent = '✨ LIVE GEMINI AI ANSWER';
       document.getElementById('aiA').textContent = 'Listening for next question...';
       document.getElementById('aiCode').innerHTML = '';
       document.getElementById('aiCross').innerHTML = '';
     }
 
-    function toggleCopilot() {
-      const btn = document.getElementById('startBtn');
-      const dot = document.getElementById('micDot');
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-
-      if (isListening) {
-        isListening = false;
-        if (recognition) { try { recognition.stop(); } catch (e) {} }
-        btn.classList.remove('active');
-        btn.textContent = '🎙️ Start Listening';
-        dot.classList.remove('on');
-        return;
-      }
-
-      if (!SpeechRec) { alert("Use Chrome, Edge, or Safari."); return; }
-      isListening = true;
-      btn.classList.add('active');
-      btn.textContent = '🔴 Listening Live...';
-      dot.classList.add('on');
-
-      function loopListen() {
-        if (!isListening) return;
-        recognition = new SpeechRec();
-        recognition.lang = 'en-US';
-        recognition.continuous = false;
-        recognition.interimResults = true;
-
-        recognition.onresult = (event) => {
-          let text = '';
-          let isFinal = false;
-          for (let i = 0; i < event.results.length; i++) {
-            text += event.results[i][0].transcript;
-            if (event.results[i].isFinal) isFinal = true;
-          }          const cleaned = cleanSpeech(text.trim());
-          if (!cleaned) return;
-          document.getElementById('liveInput').value = cleaned;
-          if (isFinal) runBothBrains(cleaned);
-        };
-
-        recognition.onend = () => {
-          if (isListening) setTimeout(loopListen, 150);
-        };
-        try { recognition.start(); } catch (e) {}
-      }
-      loopListen();
-    }
-
-    function runBothBrains(rawQ) {
-      const query = cleanSpeech(rawQ.trim());
-      if (query.length < 3 || query === lastProcessed) return;
-      lastProcessed = query;
-
-      searchLocalStrict(query);
-      askLiveGemini(query);
-    }
-
-      let lastAiQuestion = "";
-    let lastAiAnswer = "";
-
     function searchLocalStrict(query) {
-      const lowQ = query.toLowerCase();
       const bank = window.COPILOT_BANK || [];
-      const stopWords = ['what', 'is', 'the', 'difference', 'between', 'how', 'do', 'you', 'can', 'set', 'up', 'in', 'your', 'project', 'explain', 'tell', 'me', 'about', 'a', 'an', 'of', 'to', 'and', 'for', 'with', 'why', 'when', 'which', 'are', 'we', 'handle', 'please', 'give', 'types', 'write', 'program', 'code'];
-      const words = lowQ.split(/\s+/).filter(w => w.length > 2 && !stopWords.includes(w));
+
+      const normalize = (value) =>
+        String(value || "")
+          .toLowerCase()
+          .replace(/[^a-z0-9+#.\s]/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+
+      const stopWords = new Set([
+        "what", "is", "the", "a", "an", "are", "how", "do", "does", "did",
+        "you", "your", "we", "in", "on", "at", "to", "for", "of", "and",
+        "or", "with", "can", "could", "would", "should", "explain", "tell",
+        "me", "about", "please", "my", "our", "this", "that", "these", "those",
+        "difference", "between", "handle", "handling", "types", "write", "program"
+      ]);
+
+      const q = normalize(query);
+      const words = q.split(" ").filter(word => word.length > 1 && !stopWords.has(word));
+
+      const domains = {
+        SELENIUM: ["selenium", "webdriver", "findby", "stale", "xpath"],
+        JAVA: ["java", "core java", "oops", "jvm", "hashmap", "hashset", "arraylist"],
+        PLAYWRIGHT: ["playwright", "typescript", "storagestate", "locator"],
+        API: ["api", "restassured", "postman", "json", "status code", "jackson"],
+        SQL: ["sql", "database", "jdbc", "join", "query"],
+        TESTNG: ["testng", "cucumber", "bdd", "gherkin", "dataprovider"],
+        MANUAL: ["manual testing", "agile", "scrum", "jira", "defect", "smoke", "sanity"],
+        CICD: ["jenkins", "docker", "github actions", "cicd", "git"],
+        CODING: ["reverse", "palindrome", "duplicate", "anagram", "fibonacci", "prime", "vowel", "sort", "missing"]
+      };
+
+      function hasPhrase(text, phrase) {
+        return (" " + text + " ").includes(" " + phrase + " ");
+      }
+
+      let detectedDomain = "";
+      for (const [domain, aliases] of Object.entries(domains)) {
+        if (aliases.some(alias => hasPhrase(q, normalize(alias)))) {
+          detectedDomain = domain;
+          break;
+        }
+      }
 
       const scored = bank.map(item => {
-        const qLow = item.q.toLowerCase();
-        const kLow = (item.keys || '').toLowerCase();
+        const question = normalize(item.q);
+        const keys = normalize(item.keys);
+        const category = normalize(item.cat);
+        const searchable = question + " " + keys + " " + category;
+
+        if (detectedDomain) {
+          const aliases = domains[detectedDomain];
+          const domainMatch = aliases.some(alias => hasPhrase(searchable, normalize(alias)));
+          if (!domainMatch) return null;
+        }
+
         let score = 0;
-        if (qLow.includes(lowQ)) score += 45;
-        words.forEach(w => {
-          if (w === 'selenium' || w === 'java' || w === 'api' || w === 'playwright') return;
-          if (qLow.includes(w)) score += 15;
-          if (kLow.includes(w)) score += 12;
+        if (question === q) score += 100;
+        else if (hasPhrase(question, q)) score += 50;
+
+        words.forEach(word => {
+          if (hasPhrase(question, word)) score += 15;
+          if (hasPhrase(keys, word)) score += 10;
+          if (hasPhrase(category, word)) score += 5;
         });
+
+        if (detectedDomain && domains[detectedDomain].some(alias => hasPhrase(question, normalize(alias)))) {
+          score += 15;
+        }
+
         return { item, score };
-      }).filter(x => x.score >= 12).sort((a, b) => b.score - a.score);
+      })
+      .filter(x => x && x.score >= 25)
+      .sort((a, b) => b.score - a.score);
 
       if (scored.length > 0) {
         const m = scored[0].item;
-        document.getElementById('localTag').textContent = `📘 LOCAL MATCH • ${m.cat}`;
-        document.getElementById('localQ').textContent = m.q;
-        document.getElementById('localA').textContent = m.a;
-        document.getElementById('localCode').innerHTML = m.code ? `<pre>${escapeHtml(m.code)}</pre>` : '';
-        document.getElementById('localCross').textContent = m.cross ? `➡️ Follow-Up: ${m.cross}` : '';
+        document.getElementById("localTag").textContent = "📘 LOCAL MATCH • " + (m.cat || "SDET");
+        document.getElementById("localQ").textContent = m.q;
+        document.getElementById("localA").textContent = m.a || "";
+        document.getElementById("localCode").innerHTML = m.code ? `<pre>${escapeHtml(m.code)}</pre>` : "";
+        document.getElementById("localCross").textContent = m.cross ? "➡️ Follow-Up: " + m.cross : "";
         return;
       }
 
-      // Fallback to your 22-section story_knowledge.js
-      const masterText = window.MASTER_STORY_TEXT || '';
-      const sections = masterText.split(/={10,}\n/).filter(s => s.trim().length > 20);
-      let bestSec = '';
-      let bestSecScore = 0;
-
-      sections.forEach(sec => {
-        const sLow = sec.toLowerCase();
-        let sc = 0;
-        words.forEach(w => { if (sLow.includes(w)) sc += 10; });
-        if (sc > bestSecScore) { bestSecScore = sc; bestSec = sec; }
-      });
-
-      if (bestSec && bestSecScore > 0) {
-        const lines = bestSec.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('==='));
-        const title = lines[0] || 'MASTER KNOWLEDGE BASE';
-        const matchingBullets = lines.slice(1).filter(l => words.some(w => l.toLowerCase().includes(w)));
-        const displayBullets = (matchingBullets.length > 0 ? matchingBullets : lines.slice(1, 7)).slice(0, 6);
-
-        document.getElementById('localTag').textContent = `📖 MASTER INDEX • ${title}`;
-        document.getElementById('localQ').textContent = `❓ "${query}"`;
-        document.getElementById('localA').textContent = displayBullets.join('\n');
-        document.getElementById('localCode').innerHTML = '';
-        document.getElementById('localCross').textContent = '✨ Full natural spoken explanation generated in Live AI Card below.';
-      } else {
-        document.getElementById('localTag').textContent = '📘 LOCAL BRAIN';
-        document.getElementById('localQ').textContent = `❓ "${query}"`;
-        document.getElementById('localA').textContent = 'Custom scenario — see Live AI Answer below.';
-        document.getElementById('localCode').innerHTML = '';
-        document.getElementById('localCross').textContent = '';
-      }
+      document.getElementById("localTag").textContent = "📘 NO RELEVANT LOCAL MATCH";
+      document.getElementById("localQ").textContent = query;
+      document.getElementById("localA").textContent = "No exact match in local bank — check the Live AI answer below.";
+      document.getElementById("localCode").innerHTML = "";
+      document.getElementById("localCross").textContent = "";
     }
 
     async function askLiveGemini(query) {
       const apiKey = localStorage.getItem('copilot_api_key') || '';
       const resumeCtx = localStorage.getItem('copilot_resume_ctx') || DEFAULT_RESUME;
-      const knowledgeBase = (window.MASTER_STORY_TEXT || '').slice(0, 12000);
 
       if (!apiKey) {
         document.getElementById('aiA').textContent = 'Paste your free Google AI Studio API Key (AIza...) in ⚙️ above.';
         return;
       }
 
+      const reqId = ++currentRequestId;
       document.getElementById('aiTag').textContent = '⚡ GENERATING LIVE AI ANSWER...';
       document.getElementById('aiA').textContent = 'Thinking...';
       document.getElementById('aiCode').innerHTML = '';
       document.getElementById('aiCross').textContent = '';
+
+      // Extract only the most relevant section from MASTER_STORY_TEXT (mini-RAG)
+      const masterText = window.MASTER_STORY_TEXT || '';
+      const sections = masterText.split(/={10,}\n/).filter(s => s.trim().length > 20);
+      const qWords = query.toLowerCase().split(/\s+/).filter(w => w.length > 2);
+      const relevantKnowledge = sections
+        .map(sec => ({ sec, hits: qWords.filter(w => sec.toLowerCase().includes(w)).length }))
+        .filter(x => x.hits > 0)
+        .sort((a, b) => b.hits - a.hits)
+        .slice(0, 2)
+        .map(x => x.sec)
+        .join('\n\n') || masterText.slice(0, 4000);
 
       const followUpContext = lastAiQuestion
         ? `\nPrevious Question: "${lastAiQuestion}"\nPrevious Answer: "${lastAiAnswer}"`
@@ -310,17 +301,22 @@
       const prompt = `You are a real-time Senior SDET / Automation Test Engineer Interview Copilot.
 Candidate Resume Context: ${resumeCtx}
 
-Master Knowledge Base & Rules:
-${knowledgeBase}
+Relevant Knowledge Base Context:
+${relevantKnowledge}
 
 Strict Rules:
-1. Answer directly in first person ("In my current project...") in 4 to 6 natural spoken English sentences—no textbook intros, no filler.
-2. If it is a Java coding question, give a 2-line approach, clean loop-first Java code inside \`\`\`java ... \`\`\`, and 2 edge cases.
-3. Avoid the word "ensure"—use "verify" or "check" instead.
-4. End with one line: "Next likely cross-question: <question>"
-${followUpContext}
+1. Give technically accurate answers in natural spoken English (4 to 6 sentences by default).
+2. Use first person ("In my current project...") ONLY when describing confirmed resume/project experience. Never invent project details.
+3. For theoretical questions, explain the concept directly and connect to automation.
+4. For scenario questions, explain investigation -> solution -> validation.
+5. For coding questions, provide clean loop-first Java code inside \`\`\`java ... \`\`\`, explain the approach, complexity, and edge cases.
+6. For comparison questions, explain both, highlight key differences, and give a practical use case.
+7. For follow-up questions, maintain conversation context without restarting.
+8. Avoid the word "ensure"—use "verify" or "check" instead.
+9. End with one line: "Next likely cross-question: <question>"
+\${followUpContext}
 
-Interviewer Question: ${query}`;
+Interviewer Question: \${query}`;
 
       const host = 'generativelanguage' + '.googleapis.com';
       const endpoint = 'https://' + host + '/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + encodeURIComponent(apiKey);
@@ -334,6 +330,16 @@ Interviewer Question: ${query}`;
             generationConfig: { temperature: 0.35, maxOutputTokens: 500 }
           })
         });
+
+        if (reqId !== currentRequestId) return; // Ignore outdated responses
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          document.getElementById('aiTag').textContent = `⚠️ HTTP ${res.status} ERROR`;
+          document.getElementById('aiA').textContent = errData?.error?.message || 'API request failed.';
+          return;
+        }
+
         const data = await res.json();
         const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
 
@@ -354,10 +360,11 @@ Interviewer Question: ${query}`;
           document.getElementById('aiCode').innerHTML = codeBlock ? `<pre>${escapeHtml(codeBlock)}</pre>` : '';
           document.getElementById('aiCross').textContent = crossLine ? `➡️ ${crossLine}` : '';
         } else {
-          document.getElementById('aiTag').textContent = '⚠️ API RESPONSE ERROR';
-          document.getElementById('aiA').textContent = data?.error?.message || JSON.stringify(data);
+          document.getElementById('aiTag').textContent = '⚠️ EMPTY AI RESPONSE';
+          document.getElementById('aiA').textContent = 'No answer returned. Try rephrasing the question.';
         }
       } catch (e) {
+        if (reqId !== currentRequestId) return;
         document.getElementById('aiTag').textContent = '⚠️ NETWORK ERROR';
         document.getElementById('aiA').textContent = 'Fetch failed: ' + e.message;
       }
