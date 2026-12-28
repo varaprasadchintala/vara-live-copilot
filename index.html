@@ -223,23 +223,27 @@
       askLiveGemini(query);
     }
 
+      let lastAiQuestion = "";
+    let lastAiAnswer = "";
+
     function searchLocalStrict(query) {
       const lowQ = query.toLowerCase();
       const bank = window.COPILOT_BANK || [];
-      const stopWords = ['what', 'is', 'the', 'difference', 'between', 'how', 'do', 'you', 'can', 'set', 'up', 'in', 'your', 'project', 'explain', 'tell', 'me', 'about', 'a', 'an', 'of', 'to', 'and', 'for', 'with', 'why', 'when', 'which', 'are', 'we', 'handle', 'please', 'give', 'types', 'selenium', 'java', 'api', 'playwright', 'testng'];
+      const stopWords = ['what', 'is', 'the', 'difference', 'between', 'how', 'do', 'you', 'can', 'set', 'up', 'in', 'your', 'project', 'explain', 'tell', 'me', 'about', 'a', 'an', 'of', 'to', 'and', 'for', 'with', 'why', 'when', 'which', 'are', 'we', 'handle', 'please', 'give', 'types', 'write', 'program', 'code'];
       const words = lowQ.split(/\s+/).filter(w => w.length > 2 && !stopWords.includes(w));
 
       const scored = bank.map(item => {
         const qLow = item.q.toLowerCase();
         const kLow = (item.keys || '').toLowerCase();
         let score = 0;
-        if (qLow.includes(lowQ)) score += 40;
+        if (qLow.includes(lowQ)) score += 45;
         words.forEach(w => {
+          if (w === 'selenium' || w === 'java' || w === 'api' || w === 'playwright') return;
           if (qLow.includes(w)) score += 15;
-          if (kLow.includes(w)) score += 10;
+          if (kLow.includes(w)) score += 12;
         });
         return { item, score };
-      }).filter(x => x.score >= 15).sort((a, b) => b.score - a.score);
+      }).filter(x => x.score >= 12).sort((a, b) => b.score - a.score);
 
       if (scored.length > 0) {
         const m = scored[0].item;
@@ -248,18 +252,46 @@
         document.getElementById('localA').textContent = m.a;
         document.getElementById('localCode').innerHTML = m.code ? `<pre>${escapeHtml(m.code)}</pre>` : '';
         document.getElementById('localCross').textContent = m.cross ? `➡️ Follow-Up: ${m.cross}` : '';
+        return;
+      }
+
+      // Fallback to your 22-section story_knowledge.js
+      const masterText = window.MASTER_STORY_TEXT || '';
+      const sections = masterText.split(/={10,}\n/).filter(s => s.trim().length > 20);
+      let bestSec = '';
+      let bestSecScore = 0;
+
+      sections.forEach(sec => {
+        const sLow = sec.toLowerCase();
+        let sc = 0;
+        words.forEach(w => { if (sLow.includes(w)) sc += 10; });
+        if (sc > bestSecScore) { bestSecScore = sc; bestSec = sec; }
+      });
+
+      if (bestSec && bestSecScore > 0) {
+        const lines = bestSec.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('==='));
+        const title = lines[0] || 'MASTER KNOWLEDGE BASE';
+        const matchingBullets = lines.slice(1).filter(l => words.some(w => l.toLowerCase().includes(w)));
+        const displayBullets = (matchingBullets.length > 0 ? matchingBullets : lines.slice(1, 7)).slice(0, 6);
+
+        document.getElementById('localTag').textContent = `📖 MASTER INDEX • ${title}`;
+        document.getElementById('localQ').textContent = `❓ "${query}"`;
+        document.getElementById('localA').textContent = displayBullets.join('\n');
+        document.getElementById('localCode').innerHTML = '';
+        document.getElementById('localCross').textContent = '✨ Full natural spoken explanation generated in Live AI Card below.';
       } else {
         document.getElementById('localTag').textContent = '📘 LOCAL BRAIN';
         document.getElementById('localQ').textContent = `❓ "${query}"`;
-        document.getElementById('localA').textContent = 'No exact keyword match in local bank — see Live AI Answer below.';
+        document.getElementById('localA').textContent = 'Custom scenario — see Live AI Answer below.';
         document.getElementById('localCode').innerHTML = '';
         document.getElementById('localCross').textContent = '';
       }
     }
 
-       async function askLiveGemini(query) {
+    async function askLiveGemini(query) {
       const apiKey = localStorage.getItem('copilot_api_key') || '';
       const resumeCtx = localStorage.getItem('copilot_resume_ctx') || DEFAULT_RESUME;
+      const knowledgeBase = (window.MASTER_STORY_TEXT || '').slice(0, 12000);
 
       if (!apiKey) {
         document.getElementById('aiA').textContent = 'Paste your free Google AI Studio API Key (AIza...) in ⚙️ above.';
@@ -271,19 +303,27 @@
       document.getElementById('aiCode').innerHTML = '';
       document.getElementById('aiCross').textContent = '';
 
-      const prompt = `You are a real-time Senior QA Automation / SDET Interview Copilot.
+      const followUpContext = lastAiQuestion
+        ? `\nPrevious Question: "${lastAiQuestion}"\nPrevious Answer: "${lastAiAnswer}"`
+        : '';
+
+      const prompt = `You are a real-time Senior SDET / Automation Test Engineer Interview Copilot.
 Candidate Resume Context: ${resumeCtx}
-Rules:
-1. Answer the interviewer's question directly in first person ("In my current project...") in 4 to 5 natural spoken English sentences—no textbook definitions, no intro filler.
-2. If it is a Java coding question, give a 2-line approach, clean loop-first Java code, and 2 edge cases.
+
+Master Knowledge Base & Rules:
+${knowledgeBase}
+
+Strict Rules:
+1. Answer directly in first person ("In my current project...") in 4 to 6 natural spoken English sentences—no textbook intros, no filler.
+2. If it is a Java coding question, give a 2-line approach, clean loop-first Java code inside \`\`\`java ... \`\`\`, and 2 edge cases.
 3. Avoid the word "ensure"—use "verify" or "check" instead.
 4. End with one line: "Next likely cross-question: <question>"
+${followUpContext}
 
 Interviewer Question: ${query}`;
 
-const host = 'generativelanguage' + '.googleapis.com';
-      
-      const endpoint = 'https://' + host + '/v1beta/models/gemini-3.5-flash-lite:generateContent?key='+ encodeURIComponent(apiKey);
+      const host = 'generativelanguage' + '.googleapis.com';
+      const endpoint = 'https://' + host + '/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + encodeURIComponent(apiKey);
 
       try {
         const res = await fetch(endpoint, {
@@ -291,7 +331,7 @@ const host = 'generativelanguage' + '.googleapis.com';
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             contents: [{ role: 'user', parts: [{ text: prompt }] }],
-            generationConfig: { temperature: 0.4, maxOutputTokens: 450 }
+            generationConfig: { temperature: 0.35, maxOutputTokens: 500 }
           })
         });
         const data = await res.json();
@@ -301,11 +341,14 @@ const host = 'generativelanguage' + '.googleapis.com';
           document.getElementById('aiTag').textContent = '✨ LIVE GEMINI AI ANSWER';
           const parts = reply.split('```');
           const cleanText = parts.filter((_, idx) => idx % 2 === 0).join('\n').trim();
-          const codeBlock = parts.length > 1 ? parts.replace(/^[a-zA-Z]+\n/, '').trim() : '';
+          const codeBlock = parts.length > 1 ? parts[1].replace(/^[a-zA-Z]+\n/, '').trim() : '';
 
           const lines = cleanText.split('\n');
           const crossLine = lines.find(l => l.toLowerCase().includes('next likely cross-question'));
           const mainBody = lines.filter(l => !l.toLowerCase().includes('next likely cross-question')).join('\n').trim();
+
+          lastAiQuestion = query;
+          lastAiAnswer = mainBody;
 
           document.getElementById('aiA').textContent = mainBody;
           document.getElementById('aiCode').innerHTML = codeBlock ? `<pre>${escapeHtml(codeBlock)}</pre>` : '';
@@ -319,7 +362,12 @@ const host = 'generativelanguage' + '.googleapis.com';
         document.getElementById('aiA').textContent = 'Fetch failed: ' + e.message;
       }
     }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
   </script>
 </body>
 </html>
+
 
