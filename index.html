@@ -3,19 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VARA Smart Interview Copilot</title>
+  <title>VARA Dual-Brain Interview Copilot</title>
   <style>
     :root {
       --bg: #070b14; --panel: #0f172a; --card: #131c31; --border: #1e293b;
       --text: #f8fafc; --muted: #94a3b8; --blue: #3b82f6; --green: #22c55e;
-      --red: #ef4444; --gold: #f59e0b;
+      --red: #ef4444; --gold: #f59e0b; --purple: #8b5cf6;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 14px; max-width: 960px; margin: 0 auto; }
+    body { background: var(--bg); color: var(--text); padding: 14px; max-width: 980px; margin: 0 auto; }
     .hud-bar {
       background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
       padding: 12px 16px; display: flex; flex-wrap: wrap; justify-content: space-between;
-      align-items: center; gap: 10px; margin-bottom: 12px;
+      align-items: center; gap: 10px; margin-bottom: 10px;
     }
     .brand { font-weight: 800; font-size: 1rem; color: var(--gold); }
     .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -26,9 +26,11 @@
     .btn-live { background: #16a34a; border-color: #22c55e; }
     .btn-live.active { background: var(--red); border-color: #f87171; animation: pulse 1.2s infinite; }
     @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.7; } 100% { opacity: 1; } }
-    .ctx-drawer { background: var(--panel); border: 1px solid #334155; border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; }
+
+    .ctx-drawer { background: var(--panel); border: 1px solid #334155; border-radius: 12px; padding: 10px 14px; margin-bottom: 10px; }
     .ctx-head { display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
-    .ctx-textarea { width: 100%; background: var(--bg); color: var(--text); border: 1px solid #334155; border-radius: 8px; padding: 8px; font-size: 0.82rem; margin-top: 8px; }
+    .ctx-input { width: 100%; background: var(--bg); color: var(--text); border: 1px solid #334155; border-radius: 8px; padding: 8px 10px; font-size: 0.83rem; margin-top: 8px; }
+
     .transcript-box {
       background: #0b1222; border: 1px solid #1e293b; border-radius: 12px;
       padding: 11px 14px; margin-bottom: 12px; display: flex; align-items: center; gap: 10px;
@@ -39,68 +41,72 @@
       flex: 1; background: transparent; border: none; color: #e2e8f0;
       font-size: 0.96rem; outline: none;
     }
-    .overlay-card {
+
+    .card-box {
       background: linear-gradient(180deg, #131c31 0%, #0f172a 100%);
-      border: 2px solid #2563eb; border-radius: 16px; padding: 18px;
-      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6); min-height: 260px;
+      border: 2px solid #2563eb; border-radius: 14px; padding: 16px;
+      margin-bottom: 12px; box-shadow: 0 8px 25px rgba(0,0,0,0.45);
     }
-    .ov-meta {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 10px; flex-wrap: wrap; gap: 8px;
-    }
-    .tag {
-      background: #1e3a8a; color: #93c5fd; padding: 4px 10px;
-      border-radius: 6px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
-    }
-    .tag.synthesized { background: #065f46; color: #6ee7b7; }
-    .ov-q { font-size: 1.05rem; font-weight: 700; color: var(--gold); margin-bottom: 12px; line-height: 1.4; }
-    .ov-a { font-size: 1.04rem; line-height: 1.68; color: #f8fafc; white-space: pre-line; }
-    .ov-cross {
-      margin-top: 14px; padding-top: 10px; border-top: 1px dashed #334155;
-      font-size: 0.88rem; color: #38bdf8; font-weight: 600;
-    }
+    .card-box.ai-box { border-color: var(--purple); }
+    .meta-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; flex-wrap: wrap; }
+    .tag { background: #1e3a8a; color: #93c5fd; padding: 3px 10px; border-radius: 6px; font-size: 0.74rem; font-weight: 700; text-transform: uppercase; }
+    .tag.ai { background: #4c1d95; color: #ddd6fe; }
+    .q-text { font-size: 1rem; font-weight: 700; color: var(--gold); margin-bottom: 10px; line-height: 1.4; }
+    .a-text { font-size: 1rem; line-height: 1.65; color: #f8fafc; white-space: pre-line; }
+    .cross-box { margin-top: 12px; padding-top: 8px; border-top: 1px dashed #334155; font-size: 0.85rem; color: #38bdf8; }
     pre {
-      background: #070b14; border: 1px solid #1e293b; padding: 12px; border-radius: 10px;
-      overflow-x: auto; color: #86efac; font-size: 0.88rem; margin-top: 10px; line-height: 1.5;
+      background: #070b14; border: 1px solid #1e293b; padding: 10px; border-radius: 8px;
+      overflow-x: auto; color: #86efac; font-size: 0.85rem; margin-top: 8px; line-height: 1.45;
     }
   </style>
 </head>
 <body>
 
   <div class="hud-bar">
-    <div class="brand">🦜 VARA SMART INTERVIEW COPILOT (OFFLINE AI FRAMER)</div>
+    <div class="brand">🦜 VARA DUAL-BRAIN COPILOT (LOCAL + LIVE AI)</div>
     <div class="controls">
       <button class="btn btn-live" id="startBtn" onclick="toggleCopilot()">🎙️ Start Listening</button>
-      <button class="btn" id="altBtn" style="display:none;" onclick="nextMatch()">Alt Answer ➔</button>
-      <button class="btn" onclick="clearBox()">✕ Clear</button>
+      <button class="btn" onclick="clearAll()">✕ Clear</button>
     </div>
   </div>
 
   <div class="ctx-drawer">
-    <div class="ctx-head" onclick="const b=document.getElementById('resumeBody');b.style.display=b.style.display==='none'?'block':'none'">
-      <span style="font-size:0.8rem;font-weight:700;color:#38bdf8;">📄 Active Resume / Project Context (Tap to Edit Any Resume)</span>
-      <span style="font-size:0.75rem;color:#94a3b8;">▼ Edit</span>
+    <div class="ctx-head" onclick="const b=document.getElementById('settingsBody');b.style.display=b.style.display==='none'?'block':'none'">
+      <span style="font-size:0.82rem;font-weight:700;color:#38bdf8;">⚙️ Resume Context & Free Gemini API Key (Tap to Open)</span>
+      <span style="font-size:0.75rem;color:#94a3b8;" id="keyStatus">▼ Setup</span>
     </div>
-    <div id="resumeBody" style="display:none;">
-      <textarea id="resumeBox" class="ctx-textarea" rows="3" onchange="saveResume()"></textarea>
-      <div style="font-size:0.72rem;color:#94a3b8;margin-top:4px;">Paste any role, domain, tools, or project summary here. All answers automatically adapt!</div>
+    <div id="settingsBody" style="display:none;">
+      <input type="password" id="apiKeyBox" class="ctx-input" placeholder="Paste Free Google AI Studio API Key (AIza...) for Live AI Card below" onchange="saveSettings()" />
+      <textarea id="resumeBox" class="ctx-input" rows="3" placeholder="Active Resume / Project Context..." onchange="saveSettings()"></textarea>
     </div>
   </div>
 
   <div class="transcript-box">
     <div class="dot" id="micDot"></div>
-    <input type="text" id="liveInput" class="transcript-input" placeholder="Ask anything: How do you set up Docker? Difference between PUT and PATCH?..." onkeydown="if(event.key==='Enter') processQuestion(this.value)" />
+    <input type="text" id="liveInput" class="transcript-input" placeholder="Speak or type any question (e.g., How do you handle screenshots in Selenium?)..." onkeydown="if(event.key==='Enter') runBothBrains(this.value)" />
   </div>
 
-  <div class="overlay-card">
-    <div class="ov-meta">
-      <span class="tag" id="ovTag">READY</span>
-      <span style="font-size:0.78rem; color:#94a3b8;" id="ovCounter">Loading Smart Engine...</span>
+  <!-- TOP CARD: INSTANT LOCAL BRAIN -->
+  <div class="card-box">
+    <div class="meta-row">
+      <span class="tag" id="localTag">📘 LOCAL BRAIN (0ms INSTANT)</span>
+      <span style="font-size:0.76rem; color:#94a3b8;" id="bankCount">Loading...</span>
     </div>
-    <div class="ov-q" id="ovQ">Tap "Start Listening" or type any interview question above.</div>
-    <div class="ov-a" id="ovA">Ask any question in any wording—the engine detects your exact intent and frames a tailored 4–5 sentence project answer with a cross-question.</div>
-    <div id="ovCode"></div>
-    <div class="ov-cross" id="ovCross"></div>
+    <div class="q-text" id="localQ">Waiting for question...</div>
+    <div class="a-text" id="localA">Exact matching answers from your 80-scenario project bank appear here instantly.</div>
+    <div id="localCode"></div>
+    <div class="cross-box" id="localCross"></div>
+  </div>
+
+  <!-- BOTTOM CARD: LIVE GEMINI AI -->
+  <div class="card-box ai-box">
+    <div class="meta-row">
+      <span class="tag ai" id="aiTag">✨ LIVE GEMINI AI ANSWER</span>
+      <span style="font-size:0.76rem; color:#94a3b8;">Tailored to Active Resume</span>
+    </div>
+    <div class="a-text" id="aiA">Add your free Google AI Studio API key in ⚙️ above—every spoken or typed question will also get a live custom AI answer right here!</div>
+    <div id="aiCode"></div>
+    <div class="cross-box" id="aiCross"></div>
   </div>
 
   <script>
@@ -116,85 +122,27 @@
   <script src="brain_coding.js"></script>
 
   <script>
-    const DEFAULT_RESUME = "In my current project, I work as a Senior QA Automation Engineer handling end-to-end UI, API, and database validation using Playwright, TypeScript, Selenium WebDriver, Core Java, TestNG, Cucumber BDD, RestAssured, SQL, Docker, and GitHub Actions CI/CD.";
-
-    function saveResume() {
-      localStorage.setItem('copilot_resume_ctx', document.getElementById('resumeBox').value.trim());
-    }
-
-    function getResumeContext() {
-      return localStorage.getItem('copilot_resume_ctx') || DEFAULT_RESUME;
-    }
-
-    function personalizeText(text) {
-      return text
-        .replace(/In our Yorkshire Water Smart Meter project,/gi, "In my current automation project,")
-        .replace(/at QualityAI working on Yorkshire Water's Smart Meter Programme,/gi, "in my current role,")
-        .replace(/in Yorkshire Water/gi, "in my current project")
-        .replace(/in our ZALORA e-commerce platform,/gi, "in our web application,");
-    }
-
-    const TOPIC_BLUEPRINTS = {
-      docker: {
-        cat: "DOCKER & CONTAINERS",
-        setup: `In my project, we set up Docker using official browser images like selenium/standalone-chrome or the Playwright Docker image so tests run identically across local machines and CI runners. We configure a Dockerfile or docker-compose.yml with --shm-size=2g to allocate sufficient shared memory for Chromium, mount our workspace volume, and pass environment variables cleanly. During pipeline execution, the container spins up headless browsers, runs our Maven or NPM test suite, exports HTML reports and traces to a mounted artifact folder, and tears down cleanly.`,
-        issue: `A major issue we solved in Docker was tests passing locally on Windows but crashing inside Linux containers with session disconnected errors and permission denials. Root-cause analysis showed Docker's default 64MB /dev/shm memory limit was exhausting Chromium during heavy DOM rendering, alongside non-root user write restrictions. We fixed this by configuring --shm-size=2g and --user root in our container options, passing --headless=new and --window-size=1920,1080, which stabilized our CI pass rate.`,
-        followQ: "Why is --shm-size=2g required when running Chrome inside Docker?",
-        followA: `Docker allocates only 64MB to /dev/shm by default, which causes Chromium's renderer process to crash on modern web apps. Increasing shared memory to 2GB prevents tab crashes during parallel runs.`
-      },
-      playwright: {
-        cat: "PLAYWRIGHT & TYPESCRIPT",
-        setup: `We set up Playwright with TypeScript using a modular Page Object Model, centralizing browser workers, retries, and trace settings inside playwright.config.ts. To avoid repetitive login overhead, we configured a global setup project that authenticates once and saves cookies and localStorage into storageState auth.json for all parallel workers. We also built custom fixtures with test.extend() so pre-initialized Page Objects inject directly into test specs.`,
-        issue: `One real challenge we faced in Playwright was intermittent failures on dynamic tables and backend-dependent UI states during parallel execution. Instead of adding hard waits, we refactored locators to use user-facing getByRole() chained with .filter({ hasText }) to target exact rows reliably, and used page.route() to mock 500 server responses for negative error-handling validation. We also enabled trace: 'on-first-retry' so any CI failure gives us a complete DOM and network timeline.`,
-        followQ: "How does storageState speed up Playwright regression suites?",
-        followA: `storageState captures authenticated cookies and localStorage once during setup and reuses that JSON state across all parallel browser contexts, eliminating repetitive UI logins.`
-      },
-      selenium: {
-        cat: "SELENIUM & HYBRID FRAMEWORK",        setup: `We structured our Selenium framework using Maven with a BaseClass managing ThreadLocal<WebDriver> for thread-safe parallel runs, PageFactory classes (@FindBy, @FindBys, @FindAll) for UI encapsulation, and Cucumber BDD with TestNG for execution. Configuration values live in config.properties, test data is driven via Apache POI Excel and RestAssured APIs, and ExtentReports captures Base64 screenshots on failure.`,
-        issue: `When scaling parallel execution in Selenium, we encountered StaleElementReferenceException on AJAX-refreshed elements and ElementClickInterceptedException from third-party ad overlays. We resolved stale references by re-locating elements freshly inside Explicit WebDriverWait blocks, and eliminated ad overlays at the DNS layer using ChromeOptions --host-resolver-rules. For parallel thread safety, wrapping WebDriver in ThreadLocal with driver.remove() in @AfterMethod completely stopped session collisions.`,
-        followQ: "Why do you use ThreadLocal<WebDriver> instead of a static WebDriver?",
-        followA: `A static WebDriver gets overwritten when tests run in parallel, causing cross-thread crashes. ThreadLocal gives each thread its own isolated browser instance.`
-      },
-      api: {
-        cat: "API TESTING (RESTASSURED & POSTMAN)",
-        setup: `For API automation, we built a reusable RequestSpecification using RequestSpecBuilder to centralize base URIs, headers, and Bearer authentication tokens. Instead of fragile hardcoded JSON strings, we use Jackson ObjectMapper with Java POJO classes to serialize request payloads and deserialize responses for TestNG assertions, alongside JSON Schema validation and Postman Newman CLI collections.`,
-        issue: `A real API issue we debugged was intermittent serialization and parsing failures when an endpoint returned HTML error pages or unexpected schema changes under load. We added explicit status code and Content-Type checks before JsonPath parsing, implemented JSON Schema validation to catch missing fields immediately, and chained dynamic tokens using a shared TestContext across dependent POST, GET, and DELETE calls.`,
-        followQ: "What is the difference between PUT and PATCH in REST APIs?",
-        followA: `PUT replaces the entire resource payload and is idempotent, whereas PATCH updates only specific partial fields without overwriting the rest of the object.`
-      },
-      cicd: {
-        cat: "CI/CD PIPELINES & GIT",
-        setup: `We integrated our automation suite into GitHub Actions and Jenkins pipelines so Smoke suites run automatically on every Pull Request and full Regression suites run on a nightly schedule. We cache Maven/NPM dependencies to speed up builds, inject sensitive credentials via encrypted secrets, and use if: always() on artifact upload steps so HTML reports, logs, and failure screenshots are always preserved.`,
-        issue: `When multiple engineers worked concurrently on shared Page Objects and test runners, we faced Git merge conflicts and long CI build times. We established feature-branch workflows with Pull Request reviews, used git pull --rebase to keep history clean, and added Maven/NPM dependency caching in CI, which cut pipeline execution time while keeping test reports reliable.`,
-        followQ: "How do you resolve a Git merge conflict during sprint development?",
-        followA: `We pull the latest target branch, inspect conflict markers with the teammate to preserve both valid changes, remove markers, verify locally, and push cleanly.`
-      },
-      manual: {
-        cat: "MANUAL TESTING & AGILE QA",
-        setup: `In our Agile Scrum sprints, we follow Shift-Left testing by reviewing user stories during backlog grooming, clarifying acceptance criteria, and designing test scenarios mapped to a Requirement Traceability Matrix. We apply Boundary Value Analysis and Equivalence Partitioning for thorough edge-case coverage, execute Smoke, Sanity, and Regression suites, and track defects through the full Jira lifecycle.`,
-        issue: `When a critical edge-case defect escaped into staging right before release, we immediately reproduced it, verified the hotfix, and performed a Root Cause Analysis. We identified a gap in negative boundary data combinations, updated our test plan, and added an automated regression check so the defect could never recur.`,
-        followQ: "What is the difference between Severity and Priority?",
-        followA: `Severity measures technical impact on the application, while Priority measures business urgency to fix—for example, a broken checkout is High Severity and High Priority.`
-      },
-      sql: {
-        cat: "SQL & DATABASE VALIDATION",
-        setup: `To verify end-to-end data integrity beyond the UI and API layers, we connect to relational databases using Java JDBC DriverManager and parameterized PreparedStatements. We execute SELECT queries with INNER JOIN and LEFT JOIN across transactional tables to verify that order statuses, totals, and timestamps match front-end confirmations.`,
-        issue: `During data validation, we caught duplicate records and mismatched totals caused by concurrent API retries. We wrote SQL queries using GROUP BY and HAVING COUNT(*) > 1 to isolate duplicate entries, reported the missing idempotency key constraint to developers, and added automated DB assertions to our regression suite.`,
-        followQ: "Difference between INNER JOIN and LEFT JOIN?",
-        followA: `INNER JOIN returns only rows matching in both tables, while LEFT JOIN returns all rows from the left table even when no match exists in the right table.`
-      }
-    };
-
+    const DEFAULT_RESUME = "Senior QA Automation Engineer / SDET with 4+ years of experience in UI, API, and DB automation using Playwright, TypeScript, Selenium WebDriver, Core Java, TestNG, Cucumber BDD, RestAssured, Postman, SQL, Docker, and GitHub Actions CI/CD.";
     let isListening = false;
     let recognition = null;
-    let altMatches = [];
-    let altIdx = 0;
+    let lastProcessed = "";
 
     window.onload = () => {
-      document.getElementById('resumeBox').value = getResumeContext();
-      const count = (window.COPILOT_BANK || []).length;
-      document.getElementById('ovCounter').textContent = `Smart Engine Ready • ${count} Core Scenarios + Dynamic Framer`;
+      const k = localStorage.getItem('copilot_api_key') || '';
+      const r = localStorage.getItem('copilot_resume_ctx') || DEFAULT_RESUME;
+      document.getElementById('apiKeyBox').value = k;
+      document.getElementById('resumeBox').value = r;
+      document.getElementById('keyStatus').textContent = k ? '✅ AI Key Saved' : '⚠️ Add Free AI Key';
+      document.getElementById('bankCount').textContent = `${(window.COPILOT_BANK || []).length} Scenarios Loaded`;
     };
+
+    function saveSettings() {
+      const k = document.getElementById('apiKeyBox').value.trim();
+      const r = document.getElementById('resumeBox').value.trim();
+      localStorage.setItem('copilot_api_key', k);
+      localStorage.setItem('copilot_resume_ctx', r || DEFAULT_RESUME);
+      document.getElementById('keyStatus').textContent = k ? '✅ AI Key Saved' : '⚠️ Add Free AI Key';
+    }
 
     function cleanSpeech(text) {
       return text.replace(/play rate|play right/gi, 'Playwright')
@@ -205,16 +153,16 @@
                  .replace(/storage state/gi, 'storageState');
     }
 
-    function clearBox() {
+    function clearAll() {
+      lastProcessed = "";
       document.getElementById('liveInput').value = '';
-      altMatches = [];
-      document.getElementById('altBtn').style.display = 'none';
-      document.getElementById('ovTag').textContent = 'READY';
-      document.getElementById('ovTag').className = 'tag';
-      document.getElementById('ovQ').textContent = 'Ready for the next question...';
-      document.getElementById('ovA').textContent = 'Speak or type any question.';
-      document.getElementById('ovCode').innerHTML = '';
-      document.getElementById('ovCross').innerHTML = '';
+      document.getElementById('localQ').textContent = 'Ready for next question...';
+      document.getElementById('localA').textContent = '';
+      document.getElementById('localCode').innerHTML = '';
+      document.getElementById('localCross').innerHTML = '';
+      document.getElementById('aiA').textContent = 'Listening for next question...';
+      document.getElementById('aiCode').innerHTML = '';
+      document.getElementById('aiCross').innerHTML = '';
     }
 
     function toggleCopilot() {
@@ -228,17 +176,14 @@
         btn.classList.remove('active');
         btn.textContent = '🎙️ Start Listening';
         dot.classList.remove('on');
-        document.getElementById('ovTag').textContent = 'PAUSED';
         return;
       }
 
       if (!SpeechRec) { alert("Use Chrome, Edge, or Safari."); return; }
-
       isListening = true;
       btn.classList.add('active');
       btn.textContent = '🔴 Listening Live...';
       dot.classList.add('on');
-      document.getElementById('ovTag').textContent = 'LISTENING LIVE';
 
       function loopListen() {
         if (!isListening) return;
@@ -253,152 +198,122 @@
           for (let i = 0; i < event.results.length; i++) {
             text += event.results[i][0].transcript;
             if (event.results[i].isFinal) isFinal = true;
-          }
-          const cleaned = cleanSpeech(text.trim());
+          }          const cleaned = cleanSpeech(text.trim());
           if (!cleaned) return;
           document.getElementById('liveInput').value = cleaned;
-          if (isFinal) processQuestion(cleaned);
-        };
-
-        recognition.onerror = (err) => {
-          if (err.error !== 'no-speech' && err.error !== 'aborted') {
-            document.getElementById('ovTag').textContent = 'MIC: ' + err.error;
-          }
+          if (isFinal) runBothBrains(cleaned);
         };
 
         recognition.onend = () => {
           if (isListening) setTimeout(loopListen, 150);
         };
-
         try { recognition.start(); } catch (e) {}
       }
-
       loopListen();
     }
 
-    function detectTopicAndIntent(q) {
-      const low = q.toLowerCase();
-      let topic = 'selenium';
-      if (/docker|container|shm|image/.test(low)) topic = 'docker';
-      else if (/playwright|storagestate|route|fixture|trace|typescript/.test(low)) topic = 'playwright';
-      else if (/api|restassured|postman|json|status code|put|patch|schema|serialization|jackson/.test(low)) topic = 'api';
-      else if (/jenkins|github actions|ci\/cd|pipeline|git|merge|rebase|stash|maven/.test(low)) topic = 'cicd';
-      else if (/sql|database|jdbc|join|query|duplicate row|truncate|delete/.test(low)) topic = 'sql';
-      else if (/manual|agile|scrum|jira|defect|bug|severity|priority|smoke|sanity|regression|stlc|bva/.test(low)) topic = 'manual';
+    function runBothBrains(rawQ) {
+      const query = cleanSpeech(rawQ.trim());
+      if (query.length < 3 || query === lastProcessed) return;
+      lastProcessed = query;
 
-      let intent = 'setup';
-      if (/issue|problem|challenge|fix|solve|error|exception|fail|crash|bug|debug/.test(low)) intent = 'issue';
-      return { topic, intent };
+      searchLocalStrict(query);
+      askLiveGemini(query);
     }
 
-       function processQuestion(rawQuery) {
-      const query = cleanSpeech(rawQuery.trim());
-      if (query.length < 3) return;
+    function searchLocalStrict(query) {
       const lowQ = query.toLowerCase();
-
       const bank = window.COPILOT_BANK || [];
-      const stopWords = ['what', 'is', 'the', 'difference', 'between', 'how', 'do', 'you', 'can', 'set', 'up', 'in', 'your', 'project', 'explain', 'tell', 'me', 'about', 'a', 'an', 'of', 'to', 'and', 'for', 'with', 'why', 'when', 'which', 'are', 'we', 'handle', 'please', 'give', 'types'];
+      const stopWords = ['what', 'is', 'the', 'difference', 'between', 'how', 'do', 'you', 'can', 'set', 'up', 'in', 'your', 'project', 'explain', 'tell', 'me', 'about', 'a', 'an', 'of', 'to', 'and', 'for', 'with', 'why', 'when', 'which', 'are', 'we', 'handle', 'please', 'give', 'types', 'selenium', 'java', 'api', 'playwright', 'testng'];
       const words = lowQ.split(/\s+/).filter(w => w.length > 2 && !stopWords.includes(w));
-
-      const isSetupIntent = /set up|setup|configure|create|build|implement|start from scratch/.test(lowQ);
-      const isIssueIntent = /issue|problem|challenge|fix|solve|error|exception|crash/.test(lowQ);
-
-      let targetCat = '';
-      if (/docker|container|shm/.test(lowQ)) targetCat = 'DOCKER';
-      else if (/playwright|storagestate|route|fixture|trace/.test(lowQ)) targetCat = 'PLAYWRIGHT';
-      else if (/selenium|stale|intercepted|findby|shadow|svg|iframe|alert|window/.test(lowQ)) targetCat = 'SELENIUM';
-      else if (/testng|dataprovider|assert|priority|dependson/.test(lowQ)) targetCat = 'TESTNG';
-      else if (/cucumber|gherkin|scenario|hook|picocontainer/.test(lowQ)) targetCat = 'CUCUMBER';
-      else if (/postman|newman/.test(lowQ)) targetCat = 'POSTMAN';
-      else if (/api|restassured|jackson|json|status code|put|patch|schema/.test(lowQ)) targetCat = 'API';
-      else if (/sql|database|jdbc|join|truncate|delete/.test(lowQ)) targetCat = 'SQL';
-      else if (/manual|agile|scrum|jira|defect|severity|priority|smoke|sanity|regression|bva|stlc/.test(lowQ)) targetCat = 'MANUAL';
-      else if (/coding|program|reverse|palindrome|duplicate|anagram|fibonacci|prime|vowel|sort|missing/.test(lowQ)) targetCat = 'CODING';
-      else if (/java|oops|hashmap|hashset|arraylist|stringbuilder|final|interface/.test(lowQ)) targetCat = 'JAVA';
 
       const scored = bank.map(item => {
         const qLow = item.q.toLowerCase();
         const kLow = (item.keys || '').toLowerCase();
-        const cUp = (item.cat || '').toUpperCase();
         let score = 0;
-
-        if (targetCat && cUp.includes(targetCat)) score += 25;
-        if (qLow.includes(lowQ)) score += 30;
-
+        if (qLow.includes(lowQ)) score += 40;
         words.forEach(w => {
-          if (w === 'selenium' || w === 'java' || w === 'api') return;
-          if (qLow.includes(w)) score += 10;
-          if (kLow.includes(w)) score += 8;
+          if (qLow.includes(w)) score += 15;
+          if (kLow.includes(w)) score += 10;
         });
-
-        if (isSetupIntent && /issue|fix|crash|error/.test(qLow) && !/set up|configure|build/.test(qLow)) score -= 15;
-        if (isIssueIntent && !/issue|fix|crash|error|exception|handle|resolve/.test(qLow)) score -= 10;
-
         return { item, score };
-      }).filter(x => x.score >= 25).sort((a, b) => b.score - a.score);
+      }).filter(x => x.score >= 15).sort((a, b) => b.score - a.score);
 
       if (scored.length > 0) {
-        altMatches = scored.slice(0, 3).map(s => s.item);
-        altIdx = 0;
-        renderSingleMatch();
+        const m = scored[0].item;
+        document.getElementById('localTag').textContent = `📘 LOCAL MATCH • ${m.cat}`;
+        document.getElementById('localQ').textContent = m.q;
+        document.getElementById('localA').textContent = m.a;
+        document.getElementById('localCode').innerHTML = m.code ? `<pre>${escapeHtml(m.code)}</pre>` : '';
+        document.getElementById('localCross').textContent = m.cross ? `➡️ Follow-Up: ${m.cross}` : '';
       } else {
-        altMatches = [];
-        document.getElementById('altBtn').style.display = 'none';
-        const { topic, intent } = detectTopicAndIntent(query);
-        const bp = TOPIC_BLUEPRINTS[topic] || TOPIC_BLUEPRINTS.selenium;
-        const resumeIntro = getResumeContext().split('.')[0] + '. ';
-        const framedAns = resumeIntro + bp[intent];
-
-        const tagEl = document.getElementById('ovTag');
-        tagEl.textContent = `${bp.cat} • SMART FRAMED ANSWER`;
-        tagEl.className = 'tag synthesized';
-        document.getElementById('ovQ').textContent = `❓ "${query}"`;
-        document.getElementById('ovA').textContent = framedAns;
-        document.getElementById('ovCode').innerHTML = '';
-        document.getElementById('ovCross').innerHTML = `<div style="color:#38bdf8;margin-bottom:4px;">➡️ Predicted Follow-Up: ${escapeHtml(bp.followQ)}</div><div style="color:#cbd5e1;font-weight:400;font-size:0.84rem;">💡 Ready Reply: ${escapeHtml(bp.followA)}</div>`;
+        document.getElementById('localTag').textContent = '📘 LOCAL BRAIN';
+        document.getElementById('localQ').textContent = `❓ "${query}"`;
+        document.getElementById('localA').textContent = 'No exact keyword match in local bank — see Live AI Answer below.';
+        document.getElementById('localCode').innerHTML = '';
+        document.getElementById('localCross').textContent = '';
       }
     }
 
-    function renderSingleMatch() {
-      const m = altMatches[altIdx];
-      const tagEl = document.getElementById('ovTag');
-      tagEl.textContent = `${m.cat} • BEST MATCH`;
-      tagEl.className = 'tag';
+    async function askLiveGemini(query) {
+      const apiKey = localStorage.getItem('copilot_api_key') || '';
+      const resumeCtx = localStorage.getItem('copilot_resume_ctx') || DEFAULT_RESUME;
 
-      const altBtn = document.getElementById('altBtn');
-      if (altMatches.length > 1) {
-        altBtn.style.display = 'inline-block';
-        altBtn.textContent = `Alt (${altIdx + 1}/${altMatches.length}) ➔`;
-      } else {
-        altBtn.style.display = 'none';
+      if (!apiKey) {
+        document.getElementById('aiA').textContent = 'Paste your free Google AI Studio API Key (AIza...) in ⚙️ above to see live custom AI answers here.';
+        return;
       }
 
-      document.getElementById('ovQ').textContent = m.q;
-      document.getElementById('ovA').textContent = personalizeText(m.a);
-      document.getElementById('ovCode').innerHTML = m.code ? `<pre>${escapeHtml(m.code)}</pre>` : '';
+      document.getElementById('aiTag').textContent = '⚡ GENERATING LIVE AI ANSWER...';
+      document.getElementById('aiA').textContent = 'Thinking...';
+      document.getElementById('aiCode').innerHTML = '';
+      document.getElementById('aiCross').textContent = '';
 
-      if (m.cross) {
-        const crossWords = m.cross.toLowerCase().split(/\s+/).filter(w => w.length > 4);
-        const crossMatch = (window.COPILOT_BANK || []).find(b =>
-          b.q !== m.q && crossWords.filter(cw => b.q.toLowerCase().includes(cw)).length >= 2
-        );
-        const readyReply = crossMatch
-          ? personalizeText(crossMatch.a).split('. ').slice(0, 2).join('. ') + '.'
-          : 'Explain clearly using a direct real-time example from your current automation project.';
-        document.getElementById('ovCross').innerHTML = `<div style="color:#38bdf8;margin-bottom:4px;">➡️ Predicted Follow-Up: ${escapeHtml(m.cross)}</div><div style="color:#cbd5e1;font-weight:400;font-size:0.84rem;">💡 Ready Reply: ${escapeHtml(readyReply)}</div>`;
-      } else {
-        document.getElementById('ovCross').innerHTML = '';
+      const prompt = `You are a real-time Senior QA Automation / SDET Interview Copilot.
+Candidate Resume Context: ${resumeCtx}
+Rules:
+1. Answer the interviewer's question directly in first person ("In my current project...") in 4 to 5 natural spoken English sentences—no textbook definitions, no intro filler.
+2. If it is a Java coding question, give a 2-line approach, clean loop-first Java code inside \`\`\`java ... \`\`\`, and 2 edge cases.
+3. Avoid the word "ensure"—use "verify" or "check" instead.
+4. End with one line: "Next likely cross-question: <question>"
+
+Interviewer Question: ${query}`;
+
+      try {
+        const res = await fetch(`https://googleapis.com{encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.4, maxOutputTokens: 450 }
+          })
+        });
+        const data = await res.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+        if (reply) {
+          document.getElementById('aiTag').textContent = '✨ LIVE GEMINI AI ANSWER';
+          const codeMatch = reply.match(/```[\w]*\n([\s\(\S\)]*?)```/);
+          const cleanText = reply.replace(/```[\w]*\n[\s\(\S\)]*?```/g, '').trim();
+          const lines = cleanText.split('\n');
+          const crossLine = lines.find(l => l.toLowerCase().includes('next likely cross-question'));
+          const mainBody = lines.filter(l => !l.toLowerCase().includes('next likely cross-question')).join('\n').trim();
+
+          document.getElementById('aiA').textContent = mainBody;
+          document.getElementById('aiCode').innerHTML = codeMatch ? `<pre>${escapeHtml(codeMatch[1].trim())}</pre>` : '';
+          document.getElementById('aiCross').textContent = crossLine ? `➡️ ${crossLine}` : '';
+        } else {
+          document.getElementById('aiTag').textContent = '⚠️ AI KEY / QUOTA NOTICE';
+          document.getElementById('aiA').textContent = data?.error?.message || 'Check your Gemini API key in ⚙️ above.';
+        }
+      } catch (e) {
+        document.getElementById('aiTag').textContent = '⚠️ NETWORK ERROR';
+        document.getElementById('aiA').textContent = 'Could not reach Gemini API. Check internet connection.';
       }
-    }
-
-    function nextMatch() {
-      if (altMatches.length <= 1) return;
-      altIdx = (altIdx + 1) % altMatches.length;
-      renderSingleMatch();
     }
 
     function escapeHtml(str) {
-      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '>');
     }
   </script>
 </body>
