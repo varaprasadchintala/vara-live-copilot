@@ -279,8 +279,8 @@ Rules:
 
 Interviewer Question: ${query}`;
 
-      const endpoint = ['https:/', 'https://googleapis.com', 'v1beta', 'models', 'gemini-2.5-flash:generateContent'].join('/') + '?key=' + encodeURIComponent(apiKey);
-         
+const host = 'generativelanguage' + '.googleapis.com';
+      const endpoint = 'https://' + host + '/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(apiKey);         
 
       try {
         const res = await fetch(endpoint, {
