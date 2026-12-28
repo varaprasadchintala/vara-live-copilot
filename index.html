@@ -255,12 +255,12 @@
       }
     }
 
-    async function askLiveGemini(query) {
+       async function askLiveGemini(query) {
       const apiKey = localStorage.getItem('copilot_api_key') || '';
       const resumeCtx = localStorage.getItem('copilot_resume_ctx') || DEFAULT_RESUME;
 
       if (!apiKey) {
-        document.getElementById('aiA').textContent = 'Paste your free Google AI Studio API Key (AIza...) in ⚙️ above to see live custom AI answers here.';
+        document.getElementById('aiA').textContent = 'Paste your free Google AI Studio API Key (AIza...) in ⚙️ above.';
         return;
       }
 
@@ -273,14 +273,16 @@
 Candidate Resume Context: ${resumeCtx}
 Rules:
 1. Answer the interviewer's question directly in first person ("In my current project...") in 4 to 5 natural spoken English sentences—no textbook definitions, no intro filler.
-2. If it is a Java coding question, give a 2-line approach, clean loop-first Java code inside \`\`\`java ... \`\`\`, and 2 edge cases.
+2. If it is a Java coding question, give a 2-line approach, clean loop-first Java code, and 2 edge cases.
 3. Avoid the word "ensure"—use "verify" or "check" instead.
 4. End with one line: "Next likely cross-question: <question>"
 
 Interviewer Question: ${query}`;
 
+      const endpoint = 'https://googleapis.com' + encodeURIComponent(apiKey);
+
       try {
-        const res = await fetch(`https://googleapis.com{encodeURIComponent(apiKey)}`, {
+        const res = await fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -293,27 +295,25 @@ Interviewer Question: ${query}`;
 
         if (reply) {
           document.getElementById('aiTag').textContent = '✨ LIVE GEMINI AI ANSWER';
-          const codeMatch = reply.match(/```[\w]*\n([\s\(\S\)]*?)```/);
-          const cleanText = reply.replace(/```[\w]*\n[\s\(\S\)]*?```/g, '').trim();
+          const parts = reply.split('```');
+          const cleanText = parts.filter((_, idx) => idx % 2 === 0).join('\n').trim();
+          const codeBlock = parts.length > 1 ? parts.replace(/^[a-zA-Z]+\n/, '').trim() : '';
+
           const lines = cleanText.split('\n');
           const crossLine = lines.find(l => l.toLowerCase().includes('next likely cross-question'));
           const mainBody = lines.filter(l => !l.toLowerCase().includes('next likely cross-question')).join('\n').trim();
 
           document.getElementById('aiA').textContent = mainBody;
-          document.getElementById('aiCode').innerHTML = codeMatch ? `<pre>${escapeHtml(codeMatch[1].trim())}</pre>` : '';
+          document.getElementById('aiCode').innerHTML = codeBlock ? `<pre>${escapeHtml(codeBlock)}</pre>` : '';
           document.getElementById('aiCross').textContent = crossLine ? `➡️ ${crossLine}` : '';
         } else {
-          document.getElementById('aiTag').textContent = '⚠️ AI KEY / QUOTA NOTICE';
-          document.getElementById('aiA').textContent = data?.error?.message || 'Check your Gemini API key in ⚙️ above.';
+          document.getElementById('aiTag').textContent = '⚠️ API RESPONSE ERROR';
+          document.getElementById('aiA').textContent = data?.error?.message || JSON.stringify(data);
         }
       } catch (e) {
         document.getElementById('aiTag').textContent = '⚠️ NETWORK ERROR';
-        document.getElementById('aiA').textContent = 'Could not reach Gemini API. Check internet connection.';
+        document.getElementById('aiA').textContent = 'Fetch failed: ' + e.message;
       }
-    }
-
-    function escapeHtml(str) {
-      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '>');
     }
   </script>
 </body>
