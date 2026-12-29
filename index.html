@@ -532,12 +532,12 @@ window.COPILOT_BANK = [
       return 'general';
     }
 
-    function searchLocalStrict(query) {
+       function searchLocalStrict(query) {
       const bank = window.COPILOT_BANK || [];
-      const stopWords = new Set(['what', 'how', 'when', 'where', 'why', 'which', 'explain', 'define', 'difference', 'between', 'tell', 'about', 'your', 'with', 'from', 'that', 'this', 'have', 'does', 'can', 'you', 'the', 'and', 'for', 'are', 'in', 'is', 'to', 'of', 'a', 'an']);
+      const stopWords = new Set(['what', 'how', 'when', 'where', 'why', 'which', 'explain', 'define', 'difference', 'between', 'tell', 'about', 'your', 'with', 'from', 'that', 'this', 'have', 'does', 'can', 'you', 'the', 'and', 'for', 'are', 'in', 'is', 'to', 'of', 'a', 'an', 'test', 'tests', 'testing', 'framework', 'project', 'code', 'handle', 'handling', 'using', 'used', 'give', 'example', 'common', 'challenges', 'running', 'run', 'way', 'ways', 'best', 'real', 'time', 'scenario', 'scenarios']);
       const qLower = query.toLowerCase();
-      const rawWords = qLower.replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter(w => w.length > 1 && !stopWords.has(w));
-      const qTokens = rawWords.map(normalizeToken).filter(t => t.length > 1);
+      const rawWords = qLower.replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter(w => w.length > 2 && !stopWords.has(w));
+      const qTokens = rawWords.map(normalizeToken).filter(t => t.length > 2);
       if (qTokens.length === 0) return;
 
       const domain = detectDomain(qLower);
@@ -559,19 +559,25 @@ window.COPILOT_BANK = [
           }
         }
 
-        const itemTokens = itemText.replace(/[^a-z0-9\s]/g, '').split(/\s+/).map(normalizeToken);
-        let score = 0;
+        const qItemTokens = qItemLower.replace(/[^a-z0-9\s]/g, '').split(/\s+/).map(normalizeToken);
+        const keyTokens = keysLower.replace(/[^a-z0-9\s]/g, '').split(/\s+/).map(normalizeToken);
+
+        let titleMatches = 0;
+        let keyMatches = 0;
 
         qTokens.forEach(tok => {
-          if (qItemLower.includes(tok)) score += 4;
-          else if (keysLower.includes(tok)) score += 3;
-          else if (itemTokens.some(it => it.startsWith(tok) || tok.startsWith(it))) score += 2;
+          if (qItemTokens.some(qt => qt === tok || (tok.length > 4 && qt.startsWith(tok)))) titleMatches++;
+          if (keyTokens.some(kt => kt === tok || (tok.length > 4 && kt.startsWith(tok)))) keyMatches++;
         });
 
-        if (qItemLower.includes(rawWords.join(' '))) score += 6;
+        // Require at least 1 direct keyword match in the question title or strong key match
+        if (titleMatches === 0 && keyMatches === 0) return { item, score: 0 };
+
+        let score = (titleMatches * 5) + (keyMatches * 3);
+        if (qItemLower.includes(rawWords.join(' '))) score += 8;
 
         return { item, score };
-      }).filter(x => x.score >= 2).sort((a, b) => b.score - a.score);
+      }).filter(x => x.score >= 3).sort((a, b) => b.score - a.score);
 
       if (scored.length > 0) {
         const best = scored[0].item;
@@ -581,7 +587,7 @@ window.COPILOT_BANK = [
         document.getElementById('localCross').textContent = best.cross ? `➡️ Likely Follow-up: ${best.cross}` : '';
       } else {
         document.getElementById('localQ').textContent = `✅ ${query}`;
-        document.getElementById('localA').textContent = 'No exact match in local cards — Live Gemini AI on the right is generating the exact answer...';
+        document.getElementById('localA').textContent = 'No exact card in local bank — Live Gemini AI on the right has generated the complete project answer.';
         document.getElementById('localCode').innerHTML = '';
         document.getElementById('localCross').textContent = '';
       }
