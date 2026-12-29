@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VARA Dual-Brain Interview Copilot</title>
+  <title>VARA Dual-Brain Live Interview Copilot</title>
   <style>
     :root {
       --bg: #070b14; --panel: #0f172a; --card: #131c31; --border: #1e293b;
@@ -12,6 +12,7 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); padding: 14px; max-width: 980px; margin: 0 auto; }
+
     .hud-bar {
       background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
       padding: 12px 16px; display: flex; flex-wrap: wrap; justify-content: space-between;
@@ -31,32 +32,39 @@
     .ctx-head { display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
     .ctx-input { width: 100%; background: var(--bg); color: var(--text); border: 1px solid #334155; border-radius: 8px; padding: 8px 10px; font-size: 0.83rem; margin-top: 8px; }
 
+    .mic-alert {
+      display: none; background: rgba(239, 68, 68, 0.16); border: 1px solid #ef4444;
+      color: #fca5a5; padding: 10px 14px; border-radius: 10px; font-size: 0.85rem; margin-bottom: 10px; font-weight: 600;
+    }
+
     .transcript-box {
       background: #0b1222; border: 1px solid #1e293b; border-radius: 12px;
-      padding: 11px 14px; margin-bottom: 12px; display: flex; align-items: center; gap: 10px;
+      padding: 12px 14px; margin-bottom: 12px; display: flex; align-items: center; gap: 10px;
     }
     .dot { width: 10px; height: 10px; border-radius: 50%; background: #475569; flex-shrink: 0; }
     .dot.on { background: var(--green); box-shadow: 0 0 8px var(--green); }
     .transcript-input {
       flex: 1; background: transparent; border: none; color: #e2e8f0;
-      font-size: 0.96rem; outline: none;
+      font-size: 0.98rem; outline: none;
     }
 
-    .card-box {
-      background: linear-gradient(180deg, #131c31 0%, #0f172a 100%);
-      border: 2px solid #2563eb; border-radius: 14px; padding: 16px;
-      margin-bottom: 12px; box-shadow: 0 8px 25px rgba(0,0,0,0.45);
+    .dual-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px; box-shadow: 0 8px 25px rgba(0,0,0,0.4);
     }
-    .card-box.ai-box { border-color: var(--purple); }
+    .card.local { border-color: #2563eb; }
+    .card.ai { border-color: #7c3aed; }
     .meta-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; flex-wrap: wrap; }
-    .tag { background: #1e3a8a; color: #93c5fd; padding: 3px 10px; border-radius: 6px; font-size: 0.74rem; font-weight: 700; text-transform: uppercase; }
-    .tag.ai { background: #4c1d95; color: #ddd6fe; }
-    .q-text { font-size: 1rem; font-weight: 700; color: var(--gold); margin-bottom: 10px; line-height: 1.4; }
-    .a-text { font-size: 1rem; line-height: 1.65; color: #f8fafc; white-space: pre-line; }
-    .cross-box { margin-top: 12px; padding-top: 8px; border-top: 1px dashed #334155; font-size: 0.85rem; color: #38bdf8; }
+    .tag { padding: 3px 9px; border-radius: 6px; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; }
+    .tag.blue { background: #1e3a8a; color: #93c5fd; }
+    .tag.purple { background: #4c1d95; color: #ddd6fe; }
+    .q-text { font-size: 1.02rem; font-weight: 700; color: var(--gold); margin-bottom: 8px; }
+    .a-text { font-size: 0.98rem; line-height: 1.62; color: #f8fafc; white-space: pre-line; }
+    .cross-box { margin-top: 12px; padding-top: 8px; border-top: 1px dashed #334155; font-size: 0.85rem; color: #38bdf8; font-weight: 600; }
     pre {
-      background: #070b14; border: 1px solid #1e293b; padding: 10px; border-radius: 8px;
-      overflow-x: auto; color: #86efac; font-size: 0.85rem; margin-top: 8px; line-height: 1.45;
+      background: #070b14; border: 1px solid #1e293b; padding: 12px; border-radius: 10px;
+      overflow-x: auto; color: #86efac; font-size: 0.86rem; margin-top: 10px; line-height: 1.5;
     }
   </style>
 </head>
@@ -65,8 +73,8 @@
   <div class="hud-bar">
     <div class="brand">🦜 VARA DUAL-BRAIN COPILOT (LOCAL + LIVE AI)</div>
     <div class="controls">
-      <button class="btn btn-live" id="startBtn" onclick="toggleCopilot()">🎙️ Start Listening</button>
-      <button class="btn" onclick="clearAll()">✕ Clear</button>
+      <button type="button" class="btn btn-live" id="startBtn" onclick="toggleCopilot()">🎙️ Start Listening</button>
+      <button type="button" class="btn" onclick="clearAll()">✕ Clear</button>
     </div>
   </div>
 
@@ -76,66 +84,68 @@
       <span style="font-size:0.75rem;color:#94a3b8;" id="keyStatus">▼ Setup</span>
     </div>
     <div id="settingsBody" style="display:none;">
-      <input type="password" id="apiKeyBox" class="ctx-input" placeholder="Paste Free Google AI Studio API Key (AIza...) for Live AI Card below" onchange="saveSettings()" />
+      <input type="password" id="apiKeyBox" class="ctx-input" placeholder="Paste Google AI Studio Key (AIza...)" onchange="saveSettings()" />
       <textarea id="resumeBox" class="ctx-input" rows="3" placeholder="Active Resume / Project Context..." onchange="saveSettings()"></textarea>
     </div>
   </div>
 
+  <div id="micAlert" class="mic-alert"></div>
+
   <div class="transcript-box">
     <div class="dot" id="micDot"></div>
-    <input type="text" id="liveInput" class="transcript-input" placeholder="Speak or type any question (e.g., How do you handle screenshots in Selenium?)..." onkeydown="if(event.key==='Enter') runBothBrains(this.value)" />
+    <input type="text" id="liveInput" class="transcript-input" placeholder="Speak or type any question (e.g., How do you handle screenshots in Selenium?)..." onkeydown="if(event.key==='Enter') handleIncomingQuestion(this.value)" />
   </div>
 
-  <!-- TOP CARD: INSTANT LOCAL BRAIN -->
-  <div class="card-box">
-    <div class="meta-row">
-      <span class="tag" id="localTag">📘 LOCAL BRAIN (0ms INSTANT)</span>
-      <span style="font-size:0.76rem; color:#94a3b8;" id="bankCount">Loading...</span>
+  <div class="dual-grid">
+    <div class="card local">
+      <div class="meta-row">
+        <span class="tag blue" id="localTag">📘 LOCAL BRAIN (0ms INSTANT)</span>
+        <span style="font-size:0.74rem; color:#94a3b8;" id="bankCount">Loading Bank...</span>
+      </div>
+      <div class="q-text" id="localQ">Waiting for question...</div>
+      <div class="a-text" id="localA">Exact domain-matched answers from your 80-scenario project bank appear here instantly.</div>
+      <div id="localCode"></div>
+      <div class="cross-box" id="localCross"></div>
     </div>
-    <div class="q-text" id="localQ">Waiting for question...</div>
-    <div class="a-text" id="localA">Exact matching answers from your 80-scenario project bank appear here instantly.</div>
-    <div id="localCode"></div>
-    <div class="cross-box" id="localCross"></div>
-  </div>
 
-  <!-- BOTTOM CARD: LIVE GEMINI AI -->
-  <div class="card-box ai-box">
-    <div class="meta-row">
-      <span class="tag ai" id="aiTag">✨ LIVE GEMINI AI ANSWER</span>
-      <span style="font-size:0.76rem; color:#94a3b8;">Tailored to Active Resume</span>
+    <div class="card ai">
+      <div class="meta-row">
+        <span class="tag purple" id="aiTag">✨ LIVE GEMINI AI ANSWER</span>
+        <span style="font-size:0.74rem; color:#94a3b8;">Tailored to Active Resume</span>
+      </div>
+      <div class="q-text" id="aiQ" style="display:none;"></div>
+      <div class="a-text" id="aiA">Add your free Google AI Studio API key in ⚙️ above—every spoken or typed question will also get a live custom AI answer right here!</div>
+      <div id="aiCode"></div>
+      <div class="cross-box" id="aiCross"></div>
     </div>
-    <div class="a-text" id="aiA">Add your free Google AI Studio API key in ⚙️ above—every spoken or typed question will also get a live custom AI answer right here!</div>
-    <div id="aiCode"></div>
-    <div class="cross-box" id="aiCross"></div>
   </div>
 
-  <script>
-    var COPILOT_BANK = window.COPILOT_BANK = [];
-  </script>
-  <script src="brain_hybrid.js"></script>
-  <script src="brain_manual.js"></script>
+  <script>window.COPILOT_BANK = [];</script>
   <script src="brain_selenium.js"></script>
-  <script src="brain_testng_bdd.js"></script>
+  <script src="brain_java_sql_cicd.js"></script>
   <script src="brain_playwright.js"></script>
   <script src="brain_api.js"></script>
-  <script src="brain_java_sql_cicd.js"></script>
+  <script src="brain_agile_manual.js"></script>
   <script src="brain_coding.js"></script>
-  <script src="story_knowledge.js"></script>
-
-
-  <script>
+  <script src="brain_behavioral.js"></script>
+  <script src="brain_domain_scenarios.js"></script>
+  <script src="story_knowledge.js"></script>  <script>
     const DEFAULT_RESUME = "Senior QA Automation Engineer / SDET with 4+ years of experience in UI, API, and DB automation using Playwright, TypeScript, Selenium WebDriver, Core Java, TestNG, Cucumber BDD, RestAssured, Postman, SQL, Docker, and GitHub Actions CI/CD.";
     let isListening = false;
     let recognition = null;
     let lastProcessed = "";
+    let lastAiQuestion = "";
+    let lastAiAnswer = "";
+    let currentRequestId = 0;
 
     window.onload = () => {
       const k = localStorage.getItem('copilot_api_key') || '';
       const r = localStorage.getItem('copilot_resume_ctx') || DEFAULT_RESUME;
       document.getElementById('apiKeyBox').value = k;
       document.getElementById('resumeBox').value = r;
-      document.getElementById('keyStatus').textContent = k ? '✅ AI Key Saved' : '⚠️ Add Free AI Key';
-      document.getElementById('bankCount').textContent = `${(window.COPILOT_BANK || []).length} Scenarios Loaded`;
+      document.getElementById('keyStatus').textContent = k ? '✅ AI Key Saved' : '⚠️ Add API Key';
+      const total = (window.COPILOT_BANK || []).length;
+      document.getElementById('bankCount').textContent = `${total} Scenarios Loaded`;
     };
 
     function saveSettings() {
@@ -143,7 +153,13 @@
       const r = document.getElementById('resumeBox').value.trim();
       localStorage.setItem('copilot_api_key', k);
       localStorage.setItem('copilot_resume_ctx', r || DEFAULT_RESUME);
-      document.getElementById('keyStatus').textContent = k ? '✅ AI Key Saved' : '⚠️ Add Free AI Key';
+      document.getElementById('keyStatus').textContent = k ? '✅ AI Key Saved' : '⚠️ Add API Key';
+    }
+
+    function showMicError(msg) {
+      const box = document.getElementById('micAlert');
+      box.textContent = msg;
+      box.style.display = 'block';
     }
 
     function cleanSpeech(text) {
@@ -155,8 +171,6 @@
                  .replace(/storage state/gi, 'storageState');
     }
 
-        let currentRequestId = 0;
-
     function clearAll() {
       lastProcessed = "";
       lastAiQuestion = "";
@@ -164,125 +178,180 @@
       currentRequestId++;
       document.getElementById('liveInput').value = '';
       document.getElementById('localTag').textContent = '📘 LOCAL BRAIN (0ms INSTANT)';
-      document.getElementById('localQ').textContent = 'Ready for next question...';
-      document.getElementById('localA').textContent = '';
+      document.getElementById('localQ').textContent = 'Waiting for question...';
+      document.getElementById('localA').textContent = 'Exact domain-matched answers from your 80-scenario project bank appear here instantly.';
       document.getElementById('localCode').innerHTML = '';
-      document.getElementById('localCross').innerHTML = '';
+      document.getElementById('localCross').textContent = '';
       document.getElementById('aiTag').textContent = '✨ LIVE GEMINI AI ANSWER';
-      document.getElementById('aiA').textContent = 'Listening for next question...';
+      document.getElementById('aiQ').style.display = 'none';
+      document.getElementById('aiQ').textContent = '';
+      document.getElementById('aiA').textContent = 'Ready for next question...';
       document.getElementById('aiCode').innerHTML = '';
-      document.getElementById('aiCross').innerHTML = '';
+      document.getElementById('aiCross').textContent = '';
+    }
+
+    async function toggleCopilot() {
+      const btn = document.getElementById('startBtn');
+      const dot = document.getElementById('micDot');
+      const alertBox = document.getElementById('micAlert');
+      alertBox.style.display = 'none';
+
+      if (isListening) {
+        isListening = false;
+        if (recognition) { try { recognition.stop(); } catch (e) {} }
+        btn.classList.remove('active');
+        btn.textContent = '🎙️ Start Listening';
+        dot.classList.remove('on');
+        return;
+      }
+
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showMicError("⚠️ Speech Recognition is not supported in this browser. Please use Google Chrome or Microsoft Edge.");
+        return;
+      }
+
+      // Unlock microphone permission first so Start Listening never silently fails
+      try {
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          stream.getTracks().forEach(track => track.stop());
+        }
+      } catch (err) {
+        showMicError("⚠️ Microphone access blocked! Click the lock/tune icon in your browser address bar, set Microphone to 'Allow', and click Start Listening again.");
+        return;
+      }
+
+      isListening = true;
+      btn.classList.add('active');
+      btn.textContent = '🔴 Listening Live...';
+      dot.classList.add('on');
+
+      function loopListen() {
+        if (!isListening) return;
+        try {
+          recognition = new SpeechRec();
+          recognition.lang = 'en-US';
+          recognition.continuous = false;
+          recognition.interimResults = true;
+
+          recognition.onresult = (event) => {
+            let text = '';
+            let isFinal = false;
+            for (let i = 0; i < event.results.length; i++) {
+              text += event.results[i][0].transcript;
+              if (event.results[i].isFinal) isFinal = true;
+            }
+            const cleaned = cleanSpeech(text.trim());
+            if (!cleaned) return;
+            document.getElementById('liveInput').value = cleaned;
+            searchLocalStrict(cleaned);
+            if (isFinal) {
+              handleIncomingQuestion(cleaned);
+            }
+          };
+
+          recognition.onerror = (e) => {
+            if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+              isListening = false;
+              btn.classList.remove('active');
+              btn.textContent = '🎙️ Start Listening';
+              dot.classList.remove('on');
+              showMicError("⚠️ Microphone permission denied. Please allow microphone access in Chrome settings.");
+            }
+          };
+
+          recognition.onend = () => {
+            if (isListening) setTimeout(loopListen, 150);
+          };
+
+          recognition.start();
+        } catch (e) {
+          if (isListening) setTimeout(loopListen, 300);
+        }
+      }
+      loopListen();
+    }
+
+    function handleIncomingQuestion(rawQ) {
+      const cleaned = cleanSpeech(rawQ.trim());
+      if (cleaned.length < 3 || cleaned === lastProcessed) return;
+      lastProcessed = cleaned;
+      searchLocalStrict(cleaned);
+      askLiveGemini(cleaned);
+    }
+
+    function detectDomain(q) {
+      const s = q.toLowerCase();
+      if (/\b(selenium|webdriver|stale|xpath|css selector|iframe|window handle|actions class|fluent wait|explicit wait)\b/.test(s)) return 'selenium';
+      if (/\b(playwright|locator|codegen|trace viewer|storagestate|browsercontext|getbyrole|auto-wait)\b/.test(s)) return 'playwright';
+      if (/\b(java|jvm|jdk|jre|hashmap|arraylist|stringbuilder|stringbuffer|final|finally|finalize|stream|lambda|oops|polymorphism|interface|abstract|exception|throw|throws)\b/.test(s)) return 'java';
+      if (/\b(api|rest|restassured|postman|status code|401|403|500|oauth|jwt|schema|serialization|deserialization|payload)\b/.test(s)) return 'api';
+      if (/\b(sql|database|join|index|having|where|group by|query)\b/.test(s)) return 'sql';
+      if (/\b(jenkins|github actions|docker|ci\/cd|pipeline|git|maven)\b/.test(s)) return 'cicd';
+      if (/\b(program|code|reverse|palindrome|anagram|duplicate|fibonacci|factorial|prime|swap|occurrence|frequency|vowels|array|sort)\b/.test(s)) return 'coding';
+      return 'general';
     }
 
     function searchLocalStrict(query) {
       const bank = window.COPILOT_BANK || [];
+      const stopWords = new Set(['what', 'how', 'when', 'where', 'why', 'which', 'explain', 'define', 'difference', 'between', 'tell', 'about', 'your', 'with', 'from', 'that', 'this', 'have', 'does', 'can', 'you', 'the', 'and', 'for', 'are']);
+      const qLower = query.toLowerCase();
+      const qWords = qLower.replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter(w => w.length > 2 && !stopWords.has(w));
+      if (qWords.length === 0) return;
 
-      const normalize = (value) =>
-        String(value || "")
-          .toLowerCase()
-          .replace(/[^a-z0-9+#.\s]/g, " ")
-          .replace(/\s+/g, " ")
-          .trim();
-
-      const stopWords = new Set([
-        "what", "is", "the", "a", "an", "are", "how", "do", "does", "did",
-        "you", "your", "we", "in", "on", "at", "to", "for", "of", "and",
-        "or", "with", "can", "could", "would", "should", "explain", "tell",
-        "me", "about", "please", "my", "our", "this", "that", "these", "those",
-        "difference", "between", "handle", "handling", "types", "write", "program"
-      ]);
-
-      const q = normalize(query);
-      const words = q.split(" ").filter(word => word.length > 1 && !stopWords.has(word));
-
-      const domains = {
-        SELENIUM: ["selenium", "webdriver", "findby", "stale", "xpath"],
-        JAVA: ["java", "core java", "oops", "jvm", "hashmap", "hashset", "arraylist"],
-        PLAYWRIGHT: ["playwright", "typescript", "storagestate", "locator"],
-        API: ["api", "restassured", "postman", "json", "status code", "jackson"],
-        SQL: ["sql", "database", "jdbc", "join", "query"],
-        TESTNG: ["testng", "cucumber", "bdd", "gherkin", "dataprovider"],
-        MANUAL: ["manual testing", "agile", "scrum", "jira", "defect", "smoke", "sanity"],
-        CICD: ["jenkins", "docker", "github actions", "cicd", "git"],
-        CODING: ["reverse", "palindrome", "duplicate", "anagram", "fibonacci", "prime", "vowel", "sort", "missing"]
-      };
-
-      function hasPhrase(text, phrase) {
-        return (" " + text + " ").includes(" " + phrase + " ");
-      }
-
-      let detectedDomain = "";
-      for (const [domain, aliases] of Object.entries(domains)) {
-        if (aliases.some(alias => hasPhrase(q, normalize(alias)))) {
-          detectedDomain = domain;
-          break;
-        }
-      }
+      const domain = detectDomain(qLower);
 
       const scored = bank.map(item => {
-        const question = normalize(item.q);
-        const keys = normalize(item.keys);
-        const category = normalize(item.cat);
-        const searchable = question + " " + keys + " " + category;
-
-        if (detectedDomain) {
-          const aliases = domains[detectedDomain];
-          const domainMatch = aliases.some(alias => hasPhrase(searchable, normalize(alias)));
-          if (!domainMatch) return null;
+        const itemText = `${item.q} ${item.cat || ''} ${(item.keys || []).join(' ')}`.toLowerCase();
+        if (domain !== 'general') {
+          const itemDomain = detectDomain(itemText);
+          if (itemDomain !== 'general' && itemDomain !== domain) {
+            return { item, score: 0 };
+          }
         }
-
         let score = 0;
-        if (question === q) score += 100;
-        else if (hasPhrase(question, q)) score += 50;
-
-        words.forEach(word => {
-          if (hasPhrase(question, word)) score += 15;
-          if (hasPhrase(keys, word)) score += 10;
-          if (hasPhrase(category, word)) score += 5;
+        qWords.forEach(w => {
+          if ((item.q || '').toLowerCase().includes(w)) score += 3;
+          if ((item.keys || []).some(k => k.toLowerCase().includes(w))) score += 2;
         });
-
-        if (detectedDomain && domains[detectedDomain].some(alias => hasPhrase(question, normalize(alias)))) {
-          score += 15;
-        }
-
         return { item, score };
-      })
-      .filter(x => x && x.score >= 25)
-      .sort((a, b) => b.score - a.score);
+      }).filter(x => x.score >= 3).sort((a, b) => b.score - a.score);
 
       if (scored.length > 0) {
-        const m = scored[0].item;
-        document.getElementById("localTag").textContent = "📘 LOCAL MATCH • " + (m.cat || "SDET");
-        document.getElementById("localQ").textContent = m.q;
-        document.getElementById("localA").textContent = m.a || "";
-        document.getElementById("localCode").innerHTML = m.code ? `<pre>${escapeHtml(m.code)}</pre>` : "";
-        document.getElementById("localCross").textContent = m.cross ? "➡️ Follow-Up: " + m.cross : "";
-        return;
+        const best = scored[0].item;
+        document.getElementById('localTag').textContent = `📘 LOCAL BANK (${best.cat || domain.toUpperCase()})`;
+        document.getElementById('localQ').textContent = `❓ ${best.q}`;
+        document.getElementById('localA').textContent = best.a;
+        document.getElementById('localCode').innerHTML = best.code ? `<pre>${escapeHtml(best.code)}</pre>` : '';
+        document.getElementById('localCross').textContent = best.cross ? `➡️ Likely Follow-up: ${best.cross}` : '';
+      } else {
+        document.getElementById('localTag').textContent = `📘 LOCAL BANK (${domain.toUpperCase()})`;
+        document.getElementById('localQ').textContent = `❓ ${query}`;
+        document.getElementById('localA').textContent = 'No exact match in local cards — Live Gemini AI below is generating the exact answer...';
+        document.getElementById('localCode').innerHTML = '';
+        document.getElementById('localCross').textContent = '';
       }
-
-      document.getElementById("localTag").textContent = "📘 NO RELEVANT LOCAL MATCH";
-      document.getElementById("localQ").textContent = query;
-      document.getElementById("localA").textContent = "No exact match in local bank — check the Live AI answer below.";
-      document.getElementById("localCode").innerHTML = "";
-      document.getElementById("localCross").textContent = "";
     }
 
     async function askLiveGemini(query) {
       const apiKey = localStorage.getItem('copilot_api_key') || '';
       const resumeCtx = localStorage.getItem('copilot_resume_ctx') || DEFAULT_RESUME;
 
-      if (!apiKey) {
-        document.getElementById('aiA').textContent = 'Paste your free Google AI Studio API Key (AIza...) in ⚙️ above.';
+      const aiQEl = document.getElementById('aiQ');
+      aiQEl.style.display = 'block';
+      aiQEl.textContent = `❓ ${query}`;
+
+      if (!apiKey) {        document.getElementById('aiA').textContent = 'Paste your free Google AI Studio API Key (AIza...) in ⚙️ above to get live AI answers.';
         return;
       }
 
       const reqId = ++currentRequestId;
-      document.getElementById('aiTag').textContent = '⚡ GENERATING LIVE AI ANSWER...';
-      document.getElementById('aiA').textContent = 'Thinking...';
+      document.getElementById('aiTag').textContent = '⚡ GEMINI AI THINKING...';
+      document.getElementById('aiA').textContent = 'Generating concise spoken answer...';
       document.getElementById('aiCode').innerHTML = '';
       document.getElementById('aiCross').textContent = '';
 
-      // Extract only the most relevant section from MASTER_STORY_TEXT (mini-RAG)
       const masterText = window.MASTER_STORY_TEXT || '';
       const sections = masterText.split(/={10,}\n/).filter(s => s.trim().length > 20);
       const qWords = query.toLowerCase().split(/\s+/).filter(w => w.length > 2);
@@ -331,7 +400,7 @@ Interviewer Question: \${query}`;
           })
         });
 
-        if (reqId !== currentRequestId) return; // Ignore outdated responses
+        if (reqId !== currentRequestId) return;
 
         if (!res.ok) {
           const errData = await res.json().catch(() => ({}));
@@ -359,9 +428,6 @@ Interviewer Question: \${query}`;
           document.getElementById('aiA').textContent = mainBody;
           document.getElementById('aiCode').innerHTML = codeBlock ? `<pre>${escapeHtml(codeBlock)}</pre>` : '';
           document.getElementById('aiCross').textContent = crossLine ? `➡️ ${crossLine}` : '';
-        } else {
-          document.getElementById('aiTag').textContent = '⚠️ EMPTY AI RESPONSE';
-          document.getElementById('aiA').textContent = 'No answer returned. Try rephrasing the question.';
         }
       } catch (e) {
         if (reqId !== currentRequestId) return;
