@@ -875,7 +875,13 @@ cross:"Why must we override both equals() and hashCode() together?"
       const domain = detectDomain(qLower);
 
       const scored = bank.map(item => {
-        const itemText = `${item.q} ${item.cat || ''} ${(item.keys || []).join(' ')}`.toLowerCase();
+        const keysArr = Array.isArray(item.keys)
+          ? item.keys
+          : typeof item.keys === 'string'
+            ? item.keys.split(/[\s,]+/)
+            : [];
+        const itemText = `${item.q || ''} ${item.cat || ''} ${keysArr.join(' ')}`.toLowerCase();
+
         if (domain !== 'general') {
           const itemDomain = detectDomain(itemText);
           if (itemDomain !== 'general' && itemDomain !== domain) {
@@ -885,7 +891,7 @@ cross:"Why must we override both equals() and hashCode() together?"
         let score = 0;
         qWords.forEach(w => {
           if ((item.q || '').toLowerCase().includes(w)) score += 3;
-          if ((item.keys || []).some(k => k.toLowerCase().includes(w))) score += 2;
+          if (keysArr.some(k => k.toLowerCase().includes(w))) score += 2;
         });
         return { item, score };
       }).filter(x => x.score >= 3).sort((a, b) => b.score - a.score);
@@ -914,7 +920,8 @@ cross:"Why must we override both equals() and hashCode() together?"
       aiQEl.style.display = 'block';
       aiQEl.textContent = `❓ ${query}`;
 
-      if (!apiKey) {        document.getElementById('aiA').textContent = 'Paste your free Google AI Studio API Key (AIza...) in ⚙️ above to get live AI answers.';
+      if (!apiKey) {
+        document.getElementById('aiA').textContent = 'Paste your free Google AI Studio API Key (AIza...) in ⚙️ above to get live AI answers.';
         return;
       }
 
@@ -997,7 +1004,6 @@ Interviewer Question: ${query}`;
           lastAiQuestion = query;
           lastAiAnswer = mainBody;
 
-
           document.getElementById('aiA').textContent = mainBody;
           document.getElementById('aiCode').innerHTML = codeBlock ? `<pre>${escapeHtml(codeBlock)}</pre>` : '';
           document.getElementById('aiCross').textContent = crossLine ? `➡️ ${crossLine}` : '';
@@ -1015,5 +1021,3 @@ Interviewer Question: ${query}`;
   </script>
 </body>
 </html>
-
-
