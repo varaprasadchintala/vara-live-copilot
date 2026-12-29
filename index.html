@@ -383,9 +383,9 @@ Strict Rules:
 7. For follow-up questions, maintain conversation context without restarting.
 8. Avoid the word "ensure"—use "verify" or "check" instead.
 9. End with one line: "Next likely cross-question: <question>"
-\${followUpContext}
+${followUpContext}
 
-Interviewer Question: \${query}`;
+Interviewer Question: ${query}`;
 
       const host = 'generativelanguage' + '.googleapis.com';
       const endpoint = 'https://' + host + '/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + encodeURIComponent(apiKey);
