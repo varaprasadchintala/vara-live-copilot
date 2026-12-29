@@ -425,6 +425,7 @@ Interviewer Question: ${query}`;
           lastAiQuestion = query;
           lastAiAnswer = mainBody;
 
+
           document.getElementById('aiA').textContent = mainBody;
           document.getElementById('aiCode').innerHTML = codeBlock ? `<pre>${escapeHtml(codeBlock)}</pre>` : '';
           document.getElementById('aiCross').textContent = crossLine ? `➡️ ${crossLine}` : '';
