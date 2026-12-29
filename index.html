@@ -289,7 +289,7 @@
   </div>
 
 <script>
-window.COPILOT_BANK = [
+window._CORE_BANK = [
 { cat:"SELENIUM FUNDAMENTALS", q:"What is Selenium WebDriver?", keys:["selenium","webdriver","introduction","automation","browser","web application"], a:"Selenium WebDriver is an open-source browser automation tool used to automate web applications. It communicates with browsers through browser-specific drivers using the W3C WebDriver protocol. We use it to perform actions such as clicking, typing, navigating, validating elements and executing end-to-end tests.", cross:"What is the difference between Selenium IDE, WebDriver and Grid?" },
 { cat:"SELENIUM FUNDAMENTALS", q:"Explain Selenium architecture.", keys:["architecture","selenium architecture","webdriver protocol","client","browser driver","json wire","w3c"], a:"Selenium architecture involves the test automation code, Selenium language bindings, the W3C WebDriver protocol, browser driver and browser. Our Java test sends commands through Selenium WebDriver. The browser driver translates those commands into browser actions and returns the response to the test code.", cross:"How does Selenium WebDriver communicate with the browser?" },
 { cat:"SELENIUM FUNDAMENTALS", q:"What is the difference between Selenium 3 and Selenium 4?", keys:["selenium 3","selenium 4","difference","architecture","w3c","grid","relative locator","devtools"], a:"Selenium 4 uses the W3C WebDriver standard directly and provides improvements such as an updated Selenium Grid architecture, relative locators, improved window and tab handling, and Chrome DevTools Protocol integration for supported browsers. Selenium 3 commonly used the older JSON Wire Protocol architecture.", cross:"What are relative locators in Selenium 4?" },
@@ -319,6 +319,8 @@ window.COPILOT_BANK = [
   <script src="brain_part1.js"></script>
   <script src="brain_testng_bdd.js"></script>
   <script src="story_knowledge.js"></script>
+  <script>window.COPILOT_BANK = (window._CORE_BANK || []).concat(window.COPILOT_BANK || []);</script>
+
 
   <script>
     const DEFAULT_RESUME = "Senior QA Automation Engineer / SDET with 4+ years of experience in UI, API, and DB automation using Playwright, TypeScript, Selenium WebDriver, Core Java, TestNG, Cucumber BDD, RestAssured, Postman, SQL, Docker, and GitHub Actions CI/CD.";
@@ -532,10 +534,10 @@ window.COPILOT_BANK = [
       return 'general';
     }
 
-       function searchLocalStrict(query) {
+          function searchLocalStrict(query) {
       const bank = window.COPILOT_BANK || [];
-      const stopWords = new Set(['what', 'how', 'when', 'where', 'why', 'which', 'explain', 'define', 'difference', 'between', 'tell', 'about', 'your', 'with', 'from', 'that', 'this', 'have', 'does', 'can', 'you', 'the', 'and', 'for', 'are', 'in', 'is', 'to', 'of', 'a', 'an', 'test', 'tests', 'testing', 'framework', 'project', 'code', 'handle', 'handling', 'using', 'used', 'give', 'example', 'common', 'challenges', 'running', 'run', 'way', 'ways', 'best', 'real', 'time', 'scenario', 'scenarios']);
-      const qLower = query.toLowerCase();
+      const stopWords = new Set(['what', 'how', 'when', 'where', 'why', 'which', 'explain', 'define', 'difference', 'between', 'tell', 'about', 'your', 'with', 'from', 'that', 'this', 'have', 'does', 'can', 'you', 'the', 'and', 'for', 'are', 'in', 'is', 'to', 'of', 'a', 'an', 'test', 'tests', 'testing', 'framework', 'project', 'code', 'handle', 'handling', 'using', 'used', 'give', 'example', 'common', 'challenges', 'running', 'run', 'way', 'ways', 'best', 'real', 'time', 'scenario', 'scenarios', 'automation', 'application', 'web', 'browser', 'execution']);
+      const qLower = query.toLowerCase().trim();
       const rawWords = qLower.replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter(w => w.length > 2 && !stopWords.has(w));
       const qTokens = rawWords.map(normalizeToken).filter(t => t.length > 2);
       if (qTokens.length === 0) return;
@@ -554,9 +556,7 @@ window.COPILOT_BANK = [
 
         if (domain !== 'general') {
           const itemDomain = detectDomain(itemText);
-          if (itemDomain !== 'general' && itemDomain !== domain) {
-            return { item, score: 0 };
-          }
+          if (itemDomain !== 'general' && itemDomain !== domain) return { item, score: 0 };
         }
 
         const qItemTokens = qItemLower.replace(/[^a-z0-9\s]/g, '').split(/\s+/).map(normalizeToken);
@@ -570,14 +570,14 @@ window.COPILOT_BANK = [
           if (keyTokens.some(kt => kt === tok || (tok.length > 4 && kt.startsWith(tok)))) keyMatches++;
         });
 
-        // Require at least 1 direct keyword match in the question title or strong key match
-        if (titleMatches === 0 && keyMatches === 0) return { item, score: 0 };
+        const matchRatio = (titleMatches + (keyMatches * 0.5)) / qTokens.length;
+        if (titleMatches === 0 || matchRatio < 0.6) return { item, score: 0 };
 
-        let score = (titleMatches * 5) + (keyMatches * 3);
-        if (qItemLower.includes(rawWords.join(' '))) score += 8;
+        let score = (titleMatches * 8) + (keyMatches * 3) - (qItemTokens.length * 0.15);
+        if (qItemLower.includes(rawWords.join(' '))) score += 12;
 
         return { item, score };
-      }).filter(x => x.score >= 3).sort((a, b) => b.score - a.score);
+      }).filter(x => x.score >= 6).sort((a, b) => b.score - a.score);
 
       if (scored.length > 0) {
         const best = scored[0].item;
@@ -587,7 +587,7 @@ window.COPILOT_BANK = [
         document.getElementById('localCross').textContent = best.cross ? `➡️ Likely Follow-up: ${best.cross}` : '';
       } else {
         document.getElementById('localQ').textContent = `✅ ${query}`;
-        document.getElementById('localA').textContent = 'No exact card in local bank — Live Gemini AI on the right has generated the complete project answer.';
+        document.getElementById('localA').textContent = 'No exact match in local cards — Live Gemini AI on the right has generated the complete project answer.';
         document.getElementById('localCode').innerHTML = '';
         document.getElementById('localCross').textContent = '';
       }
@@ -627,21 +627,20 @@ window.COPILOT_BANK = [
         ? `\nPrevious Question: "${lastAiQuestion}"\nPrevious Answer: "${lastAiAnswer}"`
         : '';
 
-      const prompt = `You are a real-time Senior SDET / Automation Test Engineer Interview Copilot.
+           const prompt = `You are a real-time Senior SDET / Automation Test Engineer speaking live in a job interview.
 Candidate Resume Context: ${resumeCtx}
 
-Optional Reference Notes (USE ONLY IF DIRECTLY RELEVANT TO THE QUESTION, OTHERWISE IGNORE):
-${relevantKnowledge}
-
 Strict Rules:
-1. Answer ONLY the exact "Interviewer Question" below in 4 to 5 complete, natural spoken sentences. Never cut off mid-sentence.
-2. Do NOT copy unrelated reference notes if they talk about a different topic.
-3. For comparison questions (like X vs Y), clearly compare both tools across architecture, waits, speed, and use cases.
-4. Use first person ("In my current project...") ONLY when describing confirmed project experience.
-5. For coding questions, provide clean loop-first Java code inside \`\`\`java ... \`\`\`.
-6. Avoid the word "ensure"—use "verify" or "check" instead.
+1. Answer ONLY the exact "Interviewer Question" below in 4 to 5 natural, conversational spoken sentences—just like an experienced QA engineer explaining to a human interviewer (not like a textbook or Wikipedia).
+2. Use natural spoken transitions where appropriate (e.g., "In our current framework...", "Practically speaking...", "What we usually see in real-time execution is...", "To keep things stable...").
+3. Stay 100% focused on the exact question asked—never drift into unrelated topics or cut off mid-sentence.
+4. For comparison questions (X vs Y), explain the real-world difference in architecture, waits, and when you would pick one over the other.
+5. For coding questions, briefly explain your thought process first, then provide clean loop-first Java code inside \`\`\`java ... \`\`\`.
+6. Avoid robotic/formal words like "ensure", "moreover", "furthermore", "delve", or "crucial"—use simple everyday verbs like "verify", "check", "handle", and "make sure".
 7. End with one line: "Next likely cross-question: <question>"
-${followUpContext}
+
+Interviewer Question: ${query}`;
+
 
 Interviewer Question: ${query}`;
 
