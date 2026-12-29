@@ -587,7 +587,7 @@ window.COPILOT_BANK = [
       }
     }
 
-    async function askLiveGemini(query) {
+      async function askLiveGemini(query) {
       const apiKey = localStorage.getItem('copilot_api_key') || '';
       const resumeCtx = localStorage.getItem('copilot_resume_ctx') || DEFAULT_RESUME;
 
@@ -608,7 +608,7 @@ window.COPILOT_BANK = [
 
       const masterText = window.MASTER_STORY_TEXT || '';
       const sections = masterText.split(/={10,}\n/).filter(s => s.trim().length > 20);
-            const qWords = query.toLowerCase().split(/\s+/).filter(w => w.length > 2);
+      const qWords = query.toLowerCase().split(/\s+/).filter(w => w.length > 2);
       const relevantKnowledge = sections
         .map(sec => ({ sec, hits: qWords.filter(w => sec.toLowerCase().includes(w)).length }))
         .filter(x => x.hits > 0)
@@ -624,22 +624,20 @@ window.COPILOT_BANK = [
       const prompt = `You are a real-time Senior SDET / Automation Test Engineer Interview Copilot.
 Candidate Resume Context: ${resumeCtx}
 
-Relevant Knowledge Base Context:
+Optional Reference Notes (USE ONLY IF DIRECTLY RELEVANT TO THE QUESTION, OTHERWISE IGNORE):
 ${relevantKnowledge}
 
 Strict Rules:
-1. Give technically accurate answers in natural spoken English (4 to 6 sentences by default).
-2. Use first person ("In my current project...") ONLY when describing confirmed resume/project experience. Never invent project details.
-3. For theoretical questions, explain the concept directly and connect to automation.
-4. For scenario questions, explain investigation -> solution -> validation.
-5. For coding questions, provide clean loop-first Java code inside \`\`\`java ... \`\`\`, explain the approach, complexity, and edge cases.
-6. For comparison questions, explain both, highlight key differences, and give a practical use case.
-7. For follow-up questions, maintain conversation context without restarting.
-8. Avoid the word "ensure"—use "verify" or "check" instead.
-9. End with one line: "Next likely cross-question: <question>"
-\${followUpContext}
+1. Answer ONLY the exact "Interviewer Question" below in 4 to 5 complete, natural spoken sentences. Never cut off mid-sentence.
+2. Do NOT copy unrelated reference notes if they talk about a different topic.
+3. For comparison questions (like X vs Y), clearly compare both tools across architecture, waits, speed, and use cases.
+4. Use first person ("In my current project...") ONLY when describing confirmed project experience.
+5. For coding questions, provide clean loop-first Java code inside \`\`\`java ... \`\`\`.
+6. Avoid the word "ensure"—use "verify" or "check" instead.
+7. End with one line: "Next likely cross-question: <question>"
+${followUpContext}
 
-Interviewer Question: \${query}`;
+Interviewer Question: ${query}`;
 
       const host = 'generativelanguage' + '.googleapis.com';
       const endpoint = 'https://' + host + '/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + encodeURIComponent(apiKey);
@@ -650,7 +648,7 @@ Interviewer Question: \${query}`;
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             contents: [{ role: 'user', parts: [{ text: prompt }] }],
-            generationConfig: { temperature: 0.35, maxOutputTokens: 500 }
+            generationConfig: { temperature: 0.35, maxOutputTokens: 2048 }
           })
         });
 
@@ -689,7 +687,6 @@ Interviewer Question: \${query}`;
         document.getElementById('aiA').textContent = 'Fetch failed: ' + e.message;
       }
     }
-
     function escapeHtml(str) {
       return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
