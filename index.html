@@ -120,7 +120,578 @@
     </div>
   </div>
 
-  <script>window.COPILOT_BANK = [];</script>
+<script>
+window.COPILOT_BANK = [
+
+/* ================= SELENIUM FUNDAMENTALS ================= */
+
+{
+cat:"SELENIUM FUNDAMENTALS",
+q:"What is Selenium WebDriver?",
+keys:["selenium","webdriver","introduction","automation","browser","web application"],
+a:"Selenium WebDriver is an open-source browser automation tool used to automate web applications. It communicates with browsers through browser-specific drivers using the W3C WebDriver protocol. We use it to perform actions such as clicking, typing, navigating, validating elements and executing end-to-end tests.",
+cross:"What is the difference between Selenium IDE, WebDriver and Grid?"
+},
+
+{
+cat:"SELENIUM FUNDAMENTALS",
+q:"Explain Selenium architecture.",
+keys:["architecture","selenium architecture","webdriver protocol","client","browser driver","json wire","w3c"],
+a:"Selenium architecture involves the test automation code, Selenium language bindings, the W3C WebDriver protocol, browser driver and browser. Our Java test sends commands through Selenium WebDriver. The browser driver translates those commands into browser actions and returns the response to the test code.",
+cross:"How does Selenium WebDriver communicate with the browser?"
+},
+
+{
+cat:"SELENIUM FUNDAMENTALS",
+q:"What is the difference between Selenium 3 and Selenium 4?",
+keys:["selenium 3","selenium 4","difference","architecture","w3c","grid","relative locator","devtools"],
+a:"Selenium 4 uses the W3C WebDriver standard directly and provides improvements such as an updated Selenium Grid architecture, relative locators, improved window and tab handling, and Chrome DevTools Protocol integration for supported browsers. Selenium 3 commonly used the older JSON Wire Protocol architecture.",
+cross:"What are relative locators in Selenium 4?"
+},
+
+{
+cat:"SELENIUM FUNDAMENTALS",
+q:"What are the limitations of Selenium?",
+keys:["limitations","disadvantages","selenium limitations","captcha","desktop","mobile","image","browser"],
+a:"Selenium primarily automates web browsers. It does not directly automate desktop applications, and it does not provide built-in support for CAPTCHA solving, image-based automation or test reporting. We integrate tools such as TestNG, Cucumber, Apache POI and reporting libraries to build a complete framework. Mobile automation generally requires tools such as Appium.",
+cross:"How do you overcome Selenium limitations in your framework?"
+},
+
+{
+cat:"SELENIUM FUNDAMENTALS",
+q:"What is the difference between driver.close and driver.quit?",
+keys:["close","quit","browser close","window close","session","driver.quit"],
+a:"driver.close() closes the currently focused browser window. driver.quit() closes all windows associated with the WebDriver session and ends the session. In framework teardown, I generally use driver.quit() to release browser resources.",
+cross:"What happens if you call quit and then try to use the same driver?"
+},
+
+{
+cat:"SELENIUM FUNDAMENTALS",
+q:"What is WebDriver and WebElement?",
+keys:["webdriver","webelement","interface","browser","element","methods"],
+a:"WebDriver is the main Selenium interface used to control the browser, including navigation, window management and element searching. WebElement represents an individual HTML element and provides methods such as click(), sendKeys(), getText(), getAttribute() and isDisplayed().",
+cross:"What is the difference between findElement and findElements?"
+},
+
+{
+cat:"SELENIUM FUNDAMENTALS",
+q:"What is the difference between findElement and findElements?",
+keys:["findelement","findelements","no such element","list","webelement","multiple elements"],
+a:"findElement() returns the first matching WebElement and throws NoSuchElementException if no match is found. findElements() returns a List of matching WebElements and returns an empty list when no elements match. I use findElements when I need to validate the presence or count of multiple elements.",
+cross:"How do you find the number of links on a webpage?"
+},
+
+/* ================= LOCATORS AND XPATH ================= */
+
+{
+cat:"SELENIUM LOCATORS",
+q:"What are the different locators in Selenium?",
+keys:["locators","id","name","classname","tagname","linktext","partiallinktext","css","xpath"],
+a:"Selenium supports eight traditional locator strategies: id, name, className, tagName, linkText, partialLinkText, CSS selector and XPath. I prefer stable unique IDs or CSS selectors when available. For complex relationships and dynamic elements, I use XPath.",
+cross:"Which locator is fastest and most reliable?"
+},
+
+{
+cat:"SELENIUM LOCATORS",
+q:"What is the difference between XPath and CSS Selector?",
+keys:["xpath","css selector","difference","locator","parent","sibling","text"],
+a:"XPath and CSS selectors are both used to locate elements. XPath supports navigation through parent, child and sibling relationships and can locate elements based on visible text. CSS selectors are concise and useful for attribute, ID and class-based matching. I choose based on readability, stability and the application's DOM structure.",
+cross:"How do you write XPath using contains and starts-with?"
+},
+
+{
+cat:"SELENIUM LOCATORS",
+q:"What are the types of XPath?",
+keys:["xpath types","absolute xpath","relative xpath","xpath","single slash","double slash"],
+a:"There are two commonly discussed XPath types: absolute XPath and relative XPath. Absolute XPath starts from the root of the document and follows the complete hierarchy. Relative XPath starts from anywhere in the DOM using // and is generally more maintainable. In automation, I prefer relative XPath.",
+cross:"Why should we avoid absolute XPath?"
+},
+
+{
+cat:"SELENIUM LOCATORS",
+q:"How do you handle dynamic XPath?",
+keys:["dynamic xpath","contains","starts-with","text","concat","normalize-space","dynamic locator"],
+a:"For dynamic elements, I use XPath functions such as contains(), starts-with() and normalize-space(). I also use stable attributes and parent-child relationships. For example, //button[contains(@id,'submit')] can locate a button whose ID contains submit. I avoid depending on changing indexes wherever possible.",
+cross:"How do you handle elements with dynamic IDs?"
+},
+
+{
+cat:"SELENIUM LOCATORS",
+q:"How do you handle multiple matching elements?",
+keys:["multiple elements","findelements","list","duplicate","count","web elements"],
+a:"I use findElements() to collect matching elements into a List<WebElement>. I can check the list size, iterate through elements and identify the required element using text or attributes. I also verify that the locator is specific enough to avoid interacting with the wrong element.",
+cross:"How do you select a particular element from a list?"
+},
+
+{
+cat:"SELENIUM LOCATORS",
+q:"How do you locate a parent or sibling element using XPath?",
+keys:["parent","sibling","ancestor","following-sibling","preceding-sibling","xpath axes"],
+a:"XPath axes help navigate relationships in the DOM. I use parent or .. to move to a parent, ancestor to locate an ancestor, following-sibling to find a sibling after the current node, and preceding-sibling to find one before it. This is useful when the target element does not have a unique locator.",
+cross:"Explain the difference between parent and ancestor in XPath."
+},
+
+/* ================= WAITS AND SYNCHRONIZATION ================= */
+
+{
+cat:"SELENIUM WAITS",
+q:"What are the different types of waits in Selenium?",
+keys:["wait","implicit wait","explicit wait","fluent wait","synchronization","timeout"],
+a:"Selenium provides implicit wait, explicit wait and FluentWait. Implicit wait applies globally when locating elements. Explicit wait waits for a specific condition, such as visibility or clickability. FluentWait allows custom timeout, polling interval and ignored exceptions. I generally prefer explicit waits for better synchronization control.",
+cross:"Why should we avoid mixing implicit and explicit waits?"
+},
+
+{
+cat:"SELENIUM WAITS",
+q:"What is Implicit Wait?",
+keys:["implicit wait","implicitlywait","global wait","timeout","findelement"],
+a:"Implicit wait is a global timeout configured on the WebDriver instance. Selenium waits for the configured duration while locating elements before throwing NoSuchElementException. For example, driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10)). It applies to element location operations.",
+cross:"What are the disadvantages of implicit wait?"
+},
+
+{
+cat:"SELENIUM WAITS",
+q:"What is Explicit Wait?",
+keys:["explicit wait","webdriverwait","expectedconditions","visibility","clickable","presence"],
+a:"Explicit wait is used to wait for a specific condition before continuing execution. I use WebDriverWait with ExpectedConditions such as visibilityOfElementLocated, elementToBeClickable and invisibilityOfElementLocated. This improves synchronization and reduces unnecessary Thread.sleep calls.",
+cross:"What is the difference between presenceOfElementLocated and visibilityOfElementLocated?"
+},
+
+{
+cat:"SELENIUM WAITS",
+q:"What is FluentWait?",
+keys:["fluentwait","polling","interval","ignored exceptions","timeout","wait"],
+a:"FluentWait provides configurable timeout, polling interval and ignored exceptions. It repeatedly checks a condition until it becomes true or the timeout is reached. It is useful for applications where elements appear asynchronously or need custom polling behavior.",
+cross:"What is the difference between WebDriverWait and FluentWait?"
+},
+
+{
+cat:"SELENIUM WAITS",
+q:"What is the difference between Thread.sleep and WebDriverWait?",
+keys:["thread.sleep","sleep","webdriverwait","static wait","dynamic wait","synchronization"],
+a:"Thread.sleep pauses execution for a fixed duration regardless of whether the element is ready. WebDriverWait checks a specific condition and continues as soon as it is satisfied. I prefer WebDriverWait because it improves execution efficiency and reduces unnecessary delays.",
+cross:"How do you handle synchronization issues in Selenium?"
+},
+
+{
+cat:"SELENIUM WAITS",
+q:"How do you handle StaleElementReferenceException?",
+keys:["stale","staleelementreferenceexception","dynamic","element","wait","explicit","fluent","dom","refresh"],
+a:"StaleElementReferenceException occurs when the DOM refreshes or re-renders after an element was located. I avoid storing WebElements for a long time, locate elements again before interaction and use WebDriverWait with suitable conditions. For specific cases, I implement a limited retry mechanism.",
+cross:"How does FluentWait differ from ExplicitWait?"
+},
+
+/* ================= WEB ELEMENT INTERACTIONS ================= */
+
+{
+cat:"SELENIUM INTERACTIONS",
+q:"How do you handle dropdowns in Selenium?",
+keys:["dropdown","select","select class","selectbyvisibletext","selectbyvalue","selectbyindex"],
+a:"For a standard HTML select dropdown, I use Selenium's Select class. It provides selectByVisibleText(), selectByValue() and selectByIndex(). For custom dropdowns built with div or li elements, I click the dropdown and select the required option using normal WebElement locators.",
+cross:"How do you handle a custom dropdown that is not a select tag?"
+},
+
+{
+cat:"SELENIUM INTERACTIONS",
+q:"How do you handle JavaScript alerts?",
+keys:["alert","javascript alert","accept","dismiss","getText","sendKeys","switchTo"],
+a:"I switch to the alert using driver.switchTo().alert(). I use accept() to confirm, dismiss() to cancel, getText() to read the alert message and sendKeys() for prompt alerts. I normally wait for the alert using ExpectedConditions.alertIsPresent().",
+cross:"What is the difference between an alert, confirmation and prompt?"
+},
+
+{
+cat:"SELENIUM INTERACTIONS",
+q:"How do you handle frames and iframes?",
+keys:["frame","iframe","switchto.frame","defaultcontent","parentframe","frame handling"],
+a:"Selenium requires switching into a frame before interacting with its elements. I can switch using a frame index, name or WebElement. After completing the interaction, I use defaultContent() to return to the main page or parentFrame() to move one level up.",
+cross:"What is the difference between defaultContent and parentFrame?"
+},
+
+{
+cat:"SELENIUM INTERACTIONS",
+q:"How do you handle multiple browser windows and tabs?",
+keys:["window","tab","windowhandle","windowhandles","switchto.window","new window"],
+a:"I use getWindowHandle() to get the current window ID and getWindowHandles() to retrieve all open window IDs. I iterate through the handles and switch using driver.switchTo().window(handle). In Selenium 4, I can also use newWindow(WindowType.TAB) or newWindow(WindowType.WINDOW).",
+cross:"How do you switch back to the parent window?"
+},
+
+{
+cat:"SELENIUM INTERACTIONS",
+q:"What is the Actions class in Selenium?",
+keys:["actions","mouse","keyboard","right click","double click","drag","hover","moveToElement"],
+a:"The Actions class is used for advanced mouse and keyboard interactions. It supports moveToElement(), click(), doubleClick(), contextClick(), dragAndDrop(), keyDown() and keyUp(). I use it for hover menus, drag-and-drop functionality and keyboard combinations.",
+cross:"How do you perform drag and drop in Selenium?"
+},
+
+{
+cat:"SELENIUM INTERACTIONS",
+q:"What is JavaScriptExecutor?",
+keys:["javascriptexecutor","javascript","scroll","click","executeScript","arguments"],
+a:"JavaScriptExecutor allows us to execute JavaScript inside the browser through Selenium. I use it for scrolling, reading certain DOM properties and handling specific cases where normal WebDriver interactions are insufficient. I prefer normal WebDriver actions first because they better represent real user interactions.",
+cross:"How do you scroll to an element using JavaScriptExecutor?"
+},
+
+{
+cat:"SELENIUM INTERACTIONS",
+q:"How do you upload a file in Selenium?",
+keys:["file upload","upload","sendkeys","input type file","file path"],
+a:"For a standard HTML input element with type=file, I locate the input and use sendKeys() with the absolute file path. This avoids interacting with the operating system file dialog. If the application uses a custom upload component, I inspect its implementation and choose an appropriate approach.",
+cross:"How do you download a file and verify it?"
+},
+
+{
+cat:"SELENIUM INTERACTIONS",
+q:"How do you perform scrolling in Selenium?",
+keys:["scroll","scrolling","javascript","scrollintoview","actions","mouse wheel"],
+a:"I can scroll using JavaScriptExecutor with window.scrollTo() or element.scrollIntoView(). Selenium 4 also provides wheel input through the Actions API. I prefer scrolling to a specific element when possible and then waiting for it to become interactable.",
+cross:"How do you handle an element that is present but outside the viewport?"
+},
+
+{
+cat:"SELENIUM INTERACTIONS",
+q:"How do you handle hidden elements?",
+keys:["hidden element","not visible","display none","visibility","hidden","javascript"],
+a:"First, I verify whether the element is intentionally hidden, temporarily hidden or covered by another element. I wait for the required state and interact through normal WebDriver methods once it becomes visible. I avoid JavaScript clicks as a default workaround because they can hide genuine user-interaction problems.",
+cross:"What is the difference between isDisplayed and isEnabled?"
+},
+
+/* ================= EXCEPTIONS AND DEBUGGING ================= */
+
+{
+cat:"SELENIUM EXCEPTIONS",
+q:"What are common Selenium exceptions?",
+keys:["exceptions","nosuchelementexception","timeout","stale","intercepted","notinteractable","sessionnotcreated"],
+a:"Common Selenium exceptions include NoSuchElementException, StaleElementReferenceException, TimeoutException, ElementClickInterceptedException, ElementNotInteractableException, NoSuchWindowException and SessionNotCreatedException. I investigate the DOM, locator, waits, browser compatibility and execution logs before applying a fix.",
+cross:"How do you troubleshoot ElementClickInterceptedException?"
+},
+
+{
+cat:"SELENIUM EXCEPTIONS",
+q:"How do you handle NoSuchElementException?",
+keys:["nosuchelementexception","element not found","locator","wait","dom","xpath"],
+a:"NoSuchElementException occurs when Selenium cannot find an element using the supplied locator. I verify the locator, confirm the element exists in the current DOM, check whether it is inside a frame, and use an appropriate explicit wait if it loads asynchronously.",
+cross:"How do you distinguish a wrong locator from a synchronization issue?"
+},
+
+{
+cat:"SELENIUM EXCEPTIONS",
+q:"How do you handle ElementClickInterceptedException?",
+keys:["elementclickinterceptedexception","click intercepted","overlay","popup","loader","z-index"],
+a:"This exception occurs when another element, such as a loader, popup or overlay, blocks the target element. I wait for the blocking element to disappear, ensure the target is visible and clickable, and then retry the interaction when appropriate. I also inspect the page layout to identify the actual cause.",
+cross:"How do you handle ElementNotInteractableException?"
+},
+
+{
+cat:"SELENIUM EXCEPTIONS",
+q:"How do you debug a Selenium test failure?",
+keys:["debug","debugging","failure","logs","screenshot","stacktrace","troubleshooting"],
+a:"I first identify the failed test and exception from the execution report. Then I inspect the stack trace, screenshot, browser console and application logs where available. I reproduce the failure, validate the locator and synchronization, and determine whether the issue is application-related, automation-related, test-data-related or environment-related.",
+cross:"How do you identify flaky tests in a regression suite?"
+},
+
+/* ================= TESTNG AND PARALLEL EXECUTION ================= */
+
+{
+cat:"TESTNG",
+q:"What is TestNG and why do you use it?",
+keys:["testng","testing framework","annotations","assertions","groups","dataprovider","parallel"],
+a:"TestNG is a Java testing framework used to organize, execute and manage automated tests. It provides annotations, assertions, grouping, parameterization, DataProvider, dependency management, listeners and parallel execution. I use it to control test execution and integrate automation results with reports and CI pipelines.",
+cross:"Explain the TestNG annotation execution order."
+},
+
+{
+cat:"TESTNG",
+q:"Explain TestNG annotations execution order.",
+keys:["testng annotations","before suite","before test","beforeclass","beforemethod","test","aftermethod"],
+a:"A typical TestNG lifecycle is @BeforeSuite, @BeforeTest, @BeforeClass, @BeforeMethod, @Test, @AfterMethod, @AfterClass, @AfterTest and @AfterSuite. The exact execution depends on the configured test structure and annotations. I use setup annotations for initialization and teardown annotations for cleanup.",
+cross:"What is the difference between BeforeMethod and BeforeClass?"
+},
+
+{
+cat:"TESTNG",
+q:"How do you perform parallel execution in Selenium?",
+keys:["parallel execution","parallel","testng xml","threadcount","threadlocal","multithreading","concurrent"],
+a:"I configure parallel execution in testng.xml using parallel modes such as methods, classes or tests and define a suitable thread-count. To avoid sharing the same WebDriver instance between threads, I use ThreadLocal<WebDriver>. Each thread gets its own browser session, and teardown removes the driver using ThreadLocal.remove().",
+cross:"Why is ThreadLocal required for parallel Selenium execution?"
+},
+
+{
+cat:"TESTNG",
+q:"How do you use ThreadLocal WebDriver?",
+keys:["threadlocal","webdriver thread safe","parallel","thread safety","driver manager"],
+a:"ThreadLocal stores a separate WebDriver reference for each executing thread. I create a DriverManager class with a ThreadLocal<WebDriver>, initialize the browser for each thread, access it through get(), and call quit() followed by remove() during teardown. This prevents multiple parallel tests from accidentally sharing one driver reference.",
+cross:"What problems occur if we use a static WebDriver in parallel execution?"
+},
+
+{
+cat:"TESTNG",
+q:"What is DataProvider in TestNG?",
+keys:["dataprovider","test data","parameterization","multiple data","data driven"],
+a:"TestNG DataProvider supplies multiple sets of input data to a test method. It helps execute the same test with different values without duplicating test code. I can provide data through Object[][] and can also enable parallel execution for suitable independent data sets.",
+cross:"What is the difference between Parameters and DataProvider?"
+},
+
+{
+cat:"TESTNG",
+q:"What is ITestListener in TestNG?",
+keys:["itestlistener","listener","ontestfailure","onsuccess","onstart","onskip","screenshot"],
+a:"ITestListener is a TestNG listener interface used to respond to test lifecycle events. I commonly override onTestStart, onTestSuccess, onTestFailure and onTestSkipped. In onTestFailure, I capture a screenshot, log the failure and attach evidence to the test report.",
+cross:"How do you automatically capture screenshots for failed tests?"
+},
+
+{
+cat:"TESTNG",
+q:"How do you retry failed test cases in TestNG?",
+keys:["retry","retryanalyzer","failed test","rerun","flaky","retry mechanism"],
+a:"I implement IRetryAnalyzer and configure a limited retry count for eligible tests. When a test fails, TestNG invokes the retry logic and decides whether to execute it again. I also track retry results separately because retries should not hide genuine application defects or unstable automation.",
+cross:"What is the difference between a retry and rerunning a failed suite?"
+},
+
+/* ================= FRAMEWORK DESIGN ================= */
+
+{
+cat:"FRAMEWORK DESIGN",
+q:"Explain your Selenium automation framework.",
+keys:["framework","project","hybrid framework","architecture","maven","java","selenium","pom","testng","cucumber"],
+a:"My project uses a Maven-based hybrid automation framework with Java, Selenium WebDriver, TestNG and Cucumber BDD. We follow Page Object Model to separate page locators and actions from test logic. We use reusable utilities, configuration and test-data files, ThreadLocal WebDriver for parallel execution, logging, reporting and CI integration. The design aims to improve maintainability, reusability and execution control.",
+cross:"Explain the complete execution flow of your framework."
+},
+
+{
+cat:"FRAMEWORK DESIGN",
+q:"What is Page Object Model?",
+keys:["pom","page object model","page class","locators","reusability","maintainability"],
+a:"Page Object Model is a design pattern in which each application page or component is represented by a separate class. The class contains page locators and reusable actions, while test classes contain validation and test flow. This separation improves readability, reusability and maintainability.",
+cross:"What is the difference between POM and PageFactory?"
+},
+
+{
+cat:"FRAMEWORK DESIGN",
+q:"What is PageFactory in Selenium?",
+keys:["pagefactory","initElements","findby","pom","lazy initialization"],
+a:"PageFactory is a Selenium support mechanism that initializes WebElement fields using annotations such as @FindBy. We typically call PageFactory.initElements(driver, this) in the page class constructor. It provides a convenient way to declare locators, while standard By locators are another commonly used approach.",
+cross:"What are the advantages and disadvantages of PageFactory?"
+},
+
+{
+cat:"FRAMEWORK DESIGN",
+q:"What is the difference between POM and PageFactory?",
+keys:["pom","pagefactory","difference","findby","by locator","initElements"],
+a:"POM is a design pattern that separates page-specific behavior from test logic. PageFactory is a Selenium mechanism that helps initialize WebElement fields using annotations. PageFactory can be used within a POM framework, but POM does not require PageFactory.",
+cross:"Can we implement POM without PageFactory?"
+},
+
+{
+cat:"FRAMEWORK DESIGN",
+q:"What is BaseTest in an automation framework?",
+keys:["basetest","base test","setup","teardown","driver initialization","inheritance"],
+a:"BaseTest is a common parent class that contains reusable test setup and cleanup logic. It can initialize the browser, load configuration, create test context and close the browser after execution. Individual test classes can extend BaseTest to reuse this common functionality.",
+cross:"What is the difference between BaseTest and DriverManager?"
+},
+
+{
+cat:"FRAMEWORK DESIGN",
+q:"How do you manage test data in Selenium?",
+keys:["test data","excel","apache poi","json","properties","datadriven","configuration"],
+a:"I separate test data from automation logic. Depending on the requirement, I use Excel with Apache POI, JSON files, properties files or TestNG DataProvider. This makes it easier to maintain multiple test scenarios and run tests with different input combinations.",
+cross:"How do you manage environment-specific test data?"
+},
+
+{
+cat:"FRAMEWORK DESIGN",
+q:"How do you manage configuration in an automation framework?",
+keys:["config","properties","configuration","environment","url","browser","config.properties"],
+a:"I maintain environment-specific values such as application URL, browser and timeout settings in configuration files or environment variables. A reusable configuration utility reads these values so that the same test code can execute across different environments without hardcoding settings.",
+cross:"How do you run the same test in QA, staging and production?"
+},
+
+{
+cat:"FRAMEWORK DESIGN",
+q:"How do you generate automation reports?",
+keys:["extent reports","allure","reporting","extent","report","pass","fail"],
+a:"I integrate reporting tools such as Extent Reports or Allure with the test framework. The report captures test status, execution details, failure messages, logs and screenshots. I use listeners or hooks to update reports automatically during test execution.",
+cross:"How do you attach screenshots to Extent Reports?"
+},
+
+{
+cat:"FRAMEWORK DESIGN",
+q:"How do you capture screenshots on test failure in Selenium?",
+keys:["screenshot","takesscreenshot","failure","listener","itestlistener","report","extent"],
+a:"I implement TestNG's ITestListener and override onTestFailure, or use a Cucumber @After hook that checks scenario.isFailed(). I cast the WebDriver instance to TakesScreenshot, capture the screenshot and attach it to the Extent or Allure report.",
+cross:"How do you keep WebDriver thread-safe during parallel execution?"
+},
+
+{
+cat:"FRAMEWORK DESIGN",
+q:"What are Cucumber BDD and Gherkin?",
+keys:["cucumber","bdd","gherkin","feature","step","definition","hooks","background","scenario","outline"],
+a:"Cucumber BDD connects business requirements and automation through readable Gherkin scenarios using Given, When and Then. In my framework, feature files contain scenarios, Step Definition classes map Gherkin steps to Java methods, and hooks handle setup and teardown. Tags help organize Smoke and Regression execution.",
+cross:"What is the difference between Scenario Outline and Background?"
+},
+
+/* ================= SELENIUM GRID AND CI/CD ================= */
+
+{
+cat:"SELENIUM GRID",
+q:"What is Selenium Grid?",
+keys:["selenium grid","grid","remotewebdriver","hub","node","distributed","parallel"],
+a:"Selenium Grid allows tests to run on different browser and operating system combinations across multiple machines or containers. It helps distribute execution and supports parallel testing. Selenium Grid 4 provides a modern architecture with components such as Router, Distributor, Session Map, New Session Queue and Nodes.",
+cross:"What is the difference between local WebDriver and RemoteWebDriver?"
+},
+
+{
+cat:"SELENIUM GRID",
+q:"What is RemoteWebDriver?",
+keys:["remotewebdriver","remote","grid","hub","node","capabilities","browser"],
+a:"RemoteWebDriver allows Selenium tests to control a browser running on a remote machine or Grid node. The test code connects to the Grid URL and supplies browser options or capabilities. This enables centralized execution across different environments.",
+cross:"How do you execute Selenium tests in Docker Grid?"
+},
+
+{
+cat:"SELENIUM CI/CD",
+q:"How do you integrate Selenium with Jenkins?",
+keys:["jenkins","integration","ci","cd","pipeline","maven","testng","automation"],
+a:"I integrate Selenium automation with Jenkins by configuring the source repository, build environment and Maven commands. Jenkins checks out the code, executes the required test suite, collects test results and publishes reports. We can schedule builds or trigger them through CI pipeline events.",
+cross:"How do you run only Smoke tests in Jenkins?"
+},
+
+{
+cat:"SELENIUM CI/CD",
+q:"How do you run Selenium tests in a CI/CD pipeline?",
+keys:["ci/cd","pipeline","github actions","jenkins","maven","regression","smoke","automation"],
+a:"In a CI/CD pipeline, the source code is checked out, dependencies are installed, and the required test suite is executed using Maven. We can run Smoke tests after deployment and Regression tests at appropriate pipeline stages. Reports, screenshots and logs are published so the team can investigate failures.",
+cross:"How do you handle browser execution in a headless CI environment?"
+},
+
+{
+cat:"SELENIUM CI/CD",
+q:"How do you run Selenium in headless mode?",
+keys:["headless","headless chrome","chromeoptions","ci","jenkins","browser options"],
+a:"Headless mode runs the browser without displaying its graphical interface. For Chrome, I configure ChromeOptions with --headless=new and pass those options while creating ChromeDriver. It is useful in CI environments, but I still validate failures in headed mode when visual debugging is necessary.",
+cross:"What are the common challenges of headless browser execution?"
+},
+
+/* ================= REAL-TIME SCENARIOS ================= */
+
+{
+cat:"SELENIUM SCENARIOS",
+q:"How do you handle a flaky Selenium test?",
+keys:["flaky","intermittent","unstable","random failure","synchronization","retry","debug"],
+a:"I first identify whether the failure is caused by synchronization, unstable locators, test data, environment or application behavior. I inspect screenshots, logs and stack traces, reproduce the failure and fix the root cause. I use explicit waits, isolated test data and stable locators. Retry logic is limited and is not treated as the permanent solution.",
+cross:"How do you identify whether a flaky test is an application issue or automation issue?"
+},
+
+{
+cat:"SELENIUM SCENARIOS",
+q:"How do you automate a page with frequently changing elements?",
+keys:["dynamic elements","changing dom","dynamic page","ajax","react","angular","locator","wait"],
+a:"I identify stable attributes and avoid relying on generated IDs or fixed DOM positions. I use relative XPath or CSS selectors, locate elements close to the interaction time, and wait for the required state using explicit waits. I also review whether the application provides stable test attributes such as data-testid.",
+cross:"How do you handle stale elements in a React application?"
+},
+
+{
+cat:"SELENIUM SCENARIOS",
+q:"How do you execute 100 test cases in limited time?",
+keys:["100 test cases","limited time","time constraint","risk based","prioritization","parallel","regression","smoke"],
+a:"I prioritize test cases based on business criticality, risk and recent code changes. First, I execute critical Smoke tests, followed by high-priority scenarios and relevant regression tests. I use parallel execution for independent tests with isolated data and browser sessions. I monitor failures, classify defects and report passed, failed, blocked and not-executed tests along with remaining risks. I never claim complete coverage if some tests were not executed.",
+cross:"What would you do if you had only 30 minutes before release?"
+},
+
+{
+cat:"SELENIUM SCENARIOS",
+q:"How do you handle test failures in parallel execution?",
+keys:["parallel failure","threadlocal","parallel execution","race condition","shared data","test isolation"],
+a:"I verify that each test has its own WebDriver session and isolated test data. I use ThreadLocal WebDriver, avoid shared mutable state and ensure proper setup and teardown. I also check whether tests depend on execution order or modify common application data.",
+cross:"How do you prevent race conditions in parallel automation?"
+},
+
+{
+cat:"SELENIUM SCENARIOS",
+q:"What will you do if an element is not clickable?",
+keys:["not clickable","clickable","overlay","element","wait","scroll","intercepted"],
+a:"I inspect whether the element is visible, enabled and inside the viewport. I check for overlays, loading indicators, animations or another element blocking the target. I wait for the appropriate condition, scroll if required and retry only after confirming the actual cause.",
+cross:"What is the difference between visibility and clickability?"
+},
+
+{
+cat:"SELENIUM SCENARIOS",
+q:"How do you validate a table in Selenium?",
+keys:["web table","table","rows","columns","dynamic table","getText","tr","td"],
+a:"I locate the table, identify its rows and columns using appropriate XPath or CSS selectors, and iterate through the elements. I validate headers, row counts and cell values against expected test data. For dynamic tables, I identify rows using unique business values rather than fixed row indexes.",
+cross:"How do you find a row based on a particular cell value?"
+},
+
+{
+cat:"SELENIUM SCENARIOS",
+q:"How do you automate pagination?",
+keys:["pagination","next page","web table","next button","page navigation","records"],
+a:"I identify the current page, locate the Next button and iterate through pages until the required record is found or no further pages are available. I validate the record using its unique business identifier and wait for the table to refresh after navigation.",
+cross:"How do you avoid duplicate records while validating multiple pages?"
+},
+
+{
+cat:"SELENIUM SCENARIOS",
+q:"How do you handle authentication in Selenium?",
+keys:["authentication","login","basic auth","oauth","token","cookies","session","storage"],
+a:"For normal application login, I automate the login page and validate successful authentication. Depending on the application, I may use cookies or supported session setup mechanisms to reuse an authenticated session. I handle credentials through secure configuration or environment variables and never hardcode secrets.",
+cross:"How do you reuse login sessions across tests?"
+},
+
+{
+cat:"SELENIUM SCENARIOS",
+q:"How do you validate broken links using Selenium?",
+keys:["broken links","links","http status","response code","href","get"],
+a:"I collect anchor elements using findElements(), read their href attributes and validate the URLs by sending HTTP requests using an HTTP client. I check response status codes and report broken or unreachable links. Selenium is used to collect the links, while HTTP validation is better handled through an API or HTTP library.",
+cross:"Why should we not use Selenium to validate every link response?"
+},
+
+{
+cat:"SELENIUM SCENARIOS",
+q:"How do you handle browser compatibility testing?",
+keys:["cross browser","browser compatibility","chrome","firefox","edge","browser options","grid"],
+a:"I execute the same automated scenarios across supported browsers such as Chrome, Firefox and Edge. I use browser-specific options and Selenium Grid or CI agents to distribute execution. I compare functional behavior and investigate browser-specific locator, rendering or interaction issues.",
+cross:"How do you configure different browsers in a framework?"
+},
+
+/* ================= PLAYWRIGHT / COMPARISON ================= */
+
+{
+cat:"SELENIUM VS PLAYWRIGHT",
+q:"What is the difference between Selenium and Playwright?",
+keys:["selenium","playwright","difference","comparison","auto wait","browser context","webdriver"],
+a:"Selenium is a mature browser automation ecosystem supporting multiple languages and browsers through WebDriver. Playwright provides built-in auto-waiting, browser contexts, tracing and convenient modern browser automation APIs. The choice depends on project requirements, existing framework, browser coverage, team skills and ecosystem.",
+cross:"Why is Playwright often considered less flaky?"
+},
+
+{
+cat:"PLAYWRIGHT",
+q:"Why is Playwright faster and less flaky than Selenium?",
+keys:["playwright","faster","flaky","auto-wait","websocket","cdp","browsercontext","storagestate"],
+a:"Playwright provides built-in actionability checks and auto-waiting before actions, which can reduce synchronization-related failures. It also supports isolated BrowserContexts, tracing and storageState for session reuse. Selenium can also be reliable when designed with good waits, locators, test isolation and framework practices.",
+cross:"How do you debug a flaky test in Playwright CI?"
+},
+
+/* ================= ORIGINAL API AND JAVA TOPICS ================= */
+
+{
+cat:"API TESTING",
+q:"How do you validate API responses and handle authentication in RestAssured?",
+keys:["api","restassured","authentication","oauth","token","bearer","status","schema","pojo","serialization"],
+a:"In RestAssured, I generate a dynamic Bearer or OAuth2 token in a setup method using a reusable RequestSpecification. I send requests with POJO serialization and verify HTTP status codes, JSON response fields, response times and JSON Schema contracts.",
+cross:"What is the difference between 401 Unauthorized and 403 Forbidden?"
+},
+
+{
+cat:"CORE JAVA",
+q:"How does HashMap work internally in Java?",
+keys:["hashmap","internal","hashing","equals","hashcode","bucket","collision","treeify"],
+a:"HashMap stores key-value pairs in an array of buckets using the key's hashCode() to determine the bucket and equals() to compare keys. Collisions are handled within the bucket. In Java 8 and later, sufficiently populated buckets can be converted from linked lists into balanced trees under implementation-specific capacity and threshold conditions.",
+cross:"Why must we override both equals() and hashCode() together?"
+}
+
+];
+</script>
+
   <script src="brain_selenium.js"></script>
   <script src="brain_java_sql_cicd.js"></script>
   <script src="brain_playwright.js"></script>
@@ -283,6 +854,7 @@
 
     function detectDomain(q) {
       const s = q.toLowerCase();
+      if (/\b(selenium|webdriver|stale|xpath|css selector|iframe|window handle|actions class|fluent wait|explicit wait|cucumber|bdd|gherkin|feature file|step definition|testng|pom|page object)\b/.test(s)) return 'selenium';
       if (/\b(selenium|webdriver|stale|xpath|css selector|iframe|window handle|actions class|fluent wait|explicit wait)\b/.test(s)) return 'selenium';
       if (/\b(playwright|locator|codegen|trace viewer|storagestate|browsercontext|getbyrole|auto-wait)\b/.test(s)) return 'playwright';
       if (/\b(java|jvm|jdk|jre|hashmap|arraylist|stringbuilder|stringbuffer|final|finally|finalize|stream|lambda|oops|polymorphism|interface|abstract|exception|throw|throws)\b/.test(s)) return 'java';
@@ -388,7 +960,7 @@ ${followUpContext}
 Interviewer Question: ${query}`;
 
       const host = 'generativelanguage' + '.googleapis.com';
-      const endpoint = 'https://' + host + '/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + encodeURIComponent(apiKey);
+      const endpoint = 'https://' + host + '/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(apiKey);
 
       try {
         const res = await fetch(endpoint, {
